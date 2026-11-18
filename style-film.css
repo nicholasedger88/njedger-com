@@ -1,0 +1,50 @@
+/*
+ * A restrained monochrome palette for the existing layout.
+ * Replace the shared style.css link with style-film.css to preview.
+ * Keep the original style.css and the section stylesheets in place.
+ */
+@import url("./style.css");
+
+:root {
+  --film-background: #f1f1f1;
+  --film-text: #2b2b2b;
+  --film-heading: #1e1e1e;
+  --film-muted: #656565;
+  --film-rule: #cecece;
+  --header-background: var(--film-background);
+
+  color: var(--film-text);
+  background: var(--film-background);
+}
+
+body {
+  color: var(--film-text);
+  background: var(--film-background);
+}
+
+h1 { color: var(--film-heading); }
+
+.navigation { border-bottom-color: var(--film-rule); }
+
+.breadcrumbs,
+.breadcrumb-separator { color: var(--film-muted); }
+
+footer { border-top-color: var(--film-rule); }
+
+@media (prefers-contrast: more) {
+  :root {
+    --film-text: #000;
+    --film-heading: #000;
+    --film-muted: #333;
+    --film-rule: #595959;
+  }
+}
+
+@media print {
+  :root {
+    --film-background: #fff;
+    --film-text: #000;
+    --film-heading: #000;
+    --film-muted: #333;
+  }
+}

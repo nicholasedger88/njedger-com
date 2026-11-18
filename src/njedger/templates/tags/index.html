@@ -1,0 +1,12 @@
+{% extends "hub_base.html" %}
+
+{% block title %}tags — njedger.com{% endblock %}
+
+{% block content %}
+        <h2>tags</h2>
+        <ul class="story-list">
+          {% for tag in tags %}
+          <li><a href="{{ url_for('tags.tag_detail', slug=tag['slug']) }}">{{ tag['name'] }}</a> ({{ tag['item_count'] }})</li>
+          {% else %}<li>No tags yet.</li>{% endfor %}
+        </ul>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+
+{% block title %}design system — njedger.com{% endblock %}
+{% block html_attributes %}{% if palette %} data-palette="{{ palette }}"{% endif %}{% endblock %}
+
+{% block admin_content %}
+        <h2>Design system</h2>
+        <p class="stories-note">This page uses the live site tokens and components. Change the foundation tokens in <code>design-system.css</code> to update the design.</p>
+
+        <nav class="palette-choices" aria-label="Palette preview">
+          <a href="{{ url_for('admin.design_system') }}"{% if not palette %} aria-current="true"{% endif %}>Current palette</a>
+          <a href="{{ url_for('admin.design_system', palette='complementary') }}"{% if palette == 'complementary' %} aria-current="true"{% endif %}>Complementary palette</a>
+        </nav>
+
+        <section class="design-section" aria-labelledby="design-colours">
+          <h2 id="design-colours">Colours</h2>
+          <div class="token-grid">
+            <div class="token-swatch token-canvas"><span>canvas</span></div>
+            <div class="token-swatch token-surface"><span>surface</span></div>
+            <div class="token-swatch token-text"><span>text</span></div>
+            <div class="token-swatch token-primary"><span>primary</span></div>
+            <div class="token-swatch token-complement"><span>complement</span></div>
+            <div class="token-swatch token-primary-soft"><span>primary tint</span></div>
+            <div class="token-swatch token-complement-soft"><span>complement tint</span></div>
+            <div class="token-swatch token-muted"><span>muted</span></div>
+            <div class="token-swatch token-success"><span>success</span></div>
+            <div class="token-swatch token-danger"><span>danger</span></div>
+          </div>
+        </section>
+
+        <section class="design-section" aria-labelledby="design-type">
+          <h2 id="design-type">Typography</h2>
+          <h1>Site heading</h1>
+          <h2>Content heading</h2>
+          <p>Body text for blog posts, stories, photograph captions, and administration guidance.</p>
+          <p><a href="#design-type">Example text link</a></p>
+        </section>
+
+        <section class="design-section" aria-labelledby="design-spacing">
+          <h2 id="design-spacing">Spacing</h2>
+          {% for size in range(1, 10) %}
+          <div class="spacing-sample spacing-{{ size }}" title="space {{ size }}"></div>
+          {% endfor %}
+        </section>
+
+        <section class="design-section" aria-labelledby="design-forms">
+          <h2 id="design-forms">Form elements</h2>
+          <form class="admin-form">
+            <label>Text input <input type="text" value="Example value"></label>
+            <label>Select input
+              <select><option>Example option</option></select>
+            </label>
+            <label>Long text <textarea rows="4">Example content.</textarea></label>
+            <button type="button">Primary action</button>
+            <button class="danger-button" type="button">Danger action</button>
+          </form>
+        </section>
+
+        <section class="design-section" aria-labelledby="design-status">
+          <h2 id="design-status">Status messages</h2>
+          <p class="flash flash-success">Example success message.</p>
+          <p class="flash flash-error">Example error message.</p>
+        </section>
+
+        <section class="design-section" aria-labelledby="design-content">
+          <h2 id="design-content">Reading content</h2>
+          <article class="story">
+            <time datetime="2026-11-17">17 November 2026</time>
+            <h2>A representative article title</h2>
+            <div class="story-text"><p>This example uses the same reading width, line height, heading, date, and paragraph treatment as published writing.</p></div>
+          </article>
+        </section>
+{% endblock %}

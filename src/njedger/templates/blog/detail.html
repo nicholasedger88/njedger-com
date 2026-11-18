@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entry['title'] }} — njedger.com{% endblock %}
+{% block description %}{{ entry['title'] }}, by Nicholas Edger.{% endblock %}
+{% block content %}
+        <article class="story" aria-labelledby="entry-title">
+          <time datetime="{{ entry['published_at'] }}">{{ entry['published_at']|display_date }}</time>
+          <h2 id="entry-title">{{ entry['title'] }}</h2>
+          <div class="story-text">
+            {% if entry['body_format'] == 'html' %}
+              {{ entry['body']|safe }}
+            {% else %}
+              {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+            {% endif %}
+          </div>
+        </article>
+{% endblock %}

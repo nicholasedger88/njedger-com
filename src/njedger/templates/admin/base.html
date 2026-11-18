@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
+
+{% block content %}
+        {% set endpoint = request.endpoint or '' %}
+        <div class="admin-navigation">
+          <nav aria-label="Administration navigation">
+            <ul>
+              <li><a href="{{ url_for('admin.index') }}"{% if endpoint in ('admin.index', 'admin.create_entry', 'admin.edit_entry') %} aria-current="page"{% endif %}>writing</a></li>
+              <li><a href="{{ url_for('admin.albums') }}"{% if endpoint in ('admin.albums', 'admin.create_album', 'admin.edit_album', 'admin.upload_photo', 'admin.remove_photo') %} aria-current="page"{% endif %}>albums</a></li>
+              <li><a href="{{ url_for('admin.design_system') }}"{% if endpoint == 'admin.design_system' %} aria-current="page"{% endif %}>design</a></li>
+              <li><a href="{{ url_for('home') }}">view site</a></li>
+            </ul>
+          </nav>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">sign out</button>
+          </form>
+        </div>
+        {% block admin_content %}{% endblock %}
+{% endblock %}

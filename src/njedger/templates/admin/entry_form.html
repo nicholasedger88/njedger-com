@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'edit' if entry else 'new' }} blog entry — njedger.com{% endblock %}
+
+{% block admin_content %}
+        <form class="admin-form" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if entry %}
+          <input type="hidden" name="kind" value="{{ values['kind'] }}">
+          <p>Type: {{ 'Blog post' if values['kind'] == 'blog' else 'Story' }}</p>
+          {% else %}
+          <label>Type
+            <select name="kind">
+              <option value="blog"{% if values['kind'] == 'blog' %} selected{% endif %}>Blog post</option>
+              <option value="story"{% if values['kind'] == 'story' %} selected{% endif %}>Story</option>
+            </select>
+          </label>
+          {% endif %}
+          <label>Title <input name="title" value="{{ values['title'] }}" required></label>
+          <label>URL slug <input name="slug" value="{{ values['slug'] }}" placeholder="created-from-title"></label>
+          <label>Excerpt <textarea name="excerpt" rows="3">{{ values['excerpt'] or '' }}</textarea></label>
+          <label>Tags <input name="tags" value="{{ values['tags'] or '' }}" placeholder="liverpool, writing, daily life">
+            <small>Separate tags with commas.</small>
+          </label>
+          <label>Body <textarea name="body" rows="20" required>{{ values['body'] }}</textarea></label>
+          <label>Body format
+            <select name="body_format">
+              <option value="plain"{% if values['body_format'] == 'plain' %} selected{% endif %}>Plain text</option>
+              <option value="html"{% if values['body_format'] == 'html' %} selected{% endif %}>Trusted HTML</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="draft"{% if values['status'] == 'draft' %} selected{% endif %}>Draft</option>
+              <option value="published"{% if values['status'] == 'published' %} selected{% endif %}>Published</option>
+            </select>
+          </label>
+          <label>Publication date <input type="datetime-local" name="published_at" value="{{ values['published_at'] or '' }}">
+            <small>Published blog posts default to now. Dates are optional for stories.</small>
+          </label>
+          <button type="submit">Save entry</button>
+          <a href="{{ url_for('admin.index') }}">Back to entries</a>
+        </form>
+{% endblock %}

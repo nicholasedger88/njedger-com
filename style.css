@@ -1,0 +1,266 @@
+:root {
+  color-scheme: light;
+  --header-background: #fafaf9;
+  background: #fff;
+  color: #202020;
+  font-family: Avenir, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: 10rem;
+  scrollbar-gutter: stable both-edges;
+}
+
+html.video-background {
+  scrollbar-gutter: auto;
+}
+
+@supports not (scrollbar-gutter: stable both-edges) {
+  html { overflow-y: scroll; }
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #202020;
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+.video-background-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: #202020;
+  color: #fff;
+}
+
+.background-video,
+.background-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.background-video {
+  z-index: 0;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in;
+}
+
+.background-video.is-ready {
+  opacity: 1;
+}
+
+.background-overlay {
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 1.5s ease-in;
+  pointer-events: none;
+}
+
+.background-video.is-ready + .background-overlay {
+  opacity: 1;
+}
+
+.skip-video-fade .background-video,
+.skip-video-fade .background-overlay {
+  opacity: 1;
+  transition: none;
+}
+
+.video-background-page .page {
+  position: relative;
+  z-index: 2;
+}
+
+.video-background-page h1 {
+  color: inherit;
+}
+
+.video-background-page header,
+.video-background-page .navigation {
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+}
+
+.video-background-page .navigation::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  background: #202020;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 300ms ease-in-out;
+}
+
+.video-background-page .navigation.is-stuck::before { opacity: 1; }
+
+.page {
+  width: min(100% - 96px, 1120px);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 64px 0 8px;
+}
+
+h1 {
+  margin: 0;
+  color: #505050;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+
+nav {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+}
+
+.navigation {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0 24px;
+  border-bottom: 1px solid currentColor;
+}
+
+header,
+.navigation {
+  background: var(--header-background);
+  box-shadow: 0 0 0 100vmax var(--header-background);
+  clip-path: inset(0 -100vmax);
+}
+
+.site-navigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-navigation a { text-decoration: none; }
+
+.site-navigation a[aria-current],
+.site-navigation a:hover { text-decoration: underline; }
+
+.breadcrumbs {
+  color: #707070;
+  font-size: 0.65rem;
+  letter-spacing: 0;
+}
+
+.breadcrumbs a { text-decoration: none; }
+
+.breadcrumbs a:hover,
+.breadcrumbs a:focus-visible { text-decoration: underline; }
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.breadcrumb-separator {
+  margin-inline: 8px;
+  color: #9b9b9b;
+  letter-spacing: 0;
+}
+
+main {
+  padding: 56px 0 80px;
+}
+
+.interests {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 620px;
+}
+
+.interests li + li { margin-top: 20px; }
+
+footer {
+  margin-top: auto;
+  padding: 24px 0;
+  border-top: 1px solid #000;
+  font-size: 0.6875rem;
+}
+
+@media (max-width: 640px) {
+  .page { width: calc(100% - 40px); }
+  header {
+    padding: 40px 0 8px;
+  }
+  .navigation { padding-bottom: 20px; }
+  main {
+    padding: 32px 0 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-background-page {
+    background: #202020;
+  }
+
+  .background-video {
+    display: none;
+    transition: none;
+  }
+
+  .background-overlay {
+    opacity: 1;
+    transition: none;
+  }
+
+  .video-background-page .navigation::before { transition: none; }
+}

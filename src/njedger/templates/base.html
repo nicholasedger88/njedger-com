@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"{% block html_attributes %}{% endblock %}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="Nicholas Edger">
+    <meta name="description" content="{% block description %}njedger.com{% endblock %}">
+    <title>{% block title %}njedger.com{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='design-system.css') }}">
+    {% block styles %}{% endblock %}
+    {% block head %}{% endblock %}
+  </head>
+  <body{% block body_attributes %}{% endblock %}>
+    {% block background %}{% endblock %}
+    <div class="page">
+      <header id="top">
+        <h1>njedger.com</h1>
+      </header>
+      <div class="navigation">
+        <nav class="site-navigation" aria-label="Main navigation">
+          <ul>
+            <li><a href="{{ url_for('home') }}"{% if current_section == 'home' %} aria-current="page"{% endif %}>home</a></li>
+            <li><a href="{{ url_for('blog.index') }}"{% if current_section == 'blog' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>blog</a></li>
+            <li><a href="{{ url_for('portfolio.index') }}"{% if current_section == 'photographs' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>photographs</a></li>
+            <li><a href="{{ url_for('stories.index') }}"{% if current_section == 'stories' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>stories</a></li>
+            <li><a href="{{ url_for('tags.tag_index') }}"{% if current_section == 'tags' %} aria-current="page"{% endif %}>tags</a></li>
+          </ul>
+        </nav>
+        {% if current_label %}
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            {% if current_section == 'blog' %}
+            <li><a href="{{ url_for('blog.index') }}">blog</a></li>
+            {% elif current_section == 'photographs' %}
+            <li><a href="{{ url_for('portfolio.index') }}">photographs</a></li>
+            {% else %}
+            <li><a href="{{ url_for('stories.index') }}">stories</a></li>
+            {% endif %}
+            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span aria-current="page">{{ current_label }}</span></li>
+          </ol>
+        </nav>
+        {% endif %}
+      </div>
+      <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+          <p class="flash flash-{{ category }}">{{ message }}</p>
+          {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script>
+      const pageHeader = document.querySelector('.page > header');
+      const stickyNavigation = document.querySelector('.page > .navigation');
+      if (pageHeader && stickyNavigation) {
+        new IntersectionObserver(([entry]) => {
+          stickyNavigation.classList.toggle('is-stuck', !entry.isIntersecting);
+        }).observe(pageHeader);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tag['name'] }} — tags — njedger.com{% endblock %}
+{% block content %}
+        <h2>{{ tag['name'] }}</h2>
+        {% if entries %}
+        <section class="grouping-section"><h3>Writing</h3><ul>
+          {% for entry in entries %}
+          <li><a href="{{ url_for('stories.detail', slug=entry['slug']) if entry['kind'] == 'story' else blog_entry_url(entry) }}">{{ entry['title'] }}</a></li>
+          {% endfor %}
+        </ul></section>
+        {% endif %}
+        {% if albums %}
+        <section class="grouping-section"><h3>Albums</h3><ul>
+          {% for album in albums %}<li><a href="{{ url_for('portfolio.album', slug=album['slug']) }}">{{ album['label'] }}</a></li>{% endfor %}
+        </ul></section>
+        {% endif %}
+        {% if photos %}
+        <section class="grouping-section"><h3>Photographs</h3><div class="tagged-photos">
+          {% for photo in photos %}<img src="{{ stored_photo_url(photo['preview_path']) }}" alt="{{ photo['alt_text'] or '' }}" loading="lazy">{% endfor %}
+        </div></section>
+        {% endif %}
+{% endblock %}

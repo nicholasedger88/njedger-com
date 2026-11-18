@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+
+{% block title %}edit {{ album['title'] }} — njedger.com{% endblock %}
+
+{% block admin_content %}
+        <div class="admin-actions">
+          <a href="{{ url_for('admin.albums') }}">Back to albums</a>
+          {% if album['status'] == 'published' %}<a href="{{ url_for('portfolio.album', slug=album['slug']) }}">View public album</a>{% endif %}
+        </div>
+
+        <form class="admin-form" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <p>URL slug: {{ album['slug'] }}</p>
+          <label>Title <input name="title" value="{{ album['title'] }}" required></label>
+          <label>Navigation label <input name="label" value="{{ album['label'] or album['title'] }}"></label>
+          <label>Description <textarea name="description" rows="5">{{ album['description'] or '' }}</textarea></label>
+          <label>Tags <input name="tags" value="{{ album_tags }}" placeholder="travel, black and white">
+            <small>Separate tags with commas.</small>
+          </label>
+          <label>Year <input type="number" name="year" value="{{ album['year'] or '' }}" min="1900" max="2200"></label>
+          <label>Status
+            <select name="status">
+              <option value="draft"{% if album['status'] == 'draft' %} selected{% endif %}>Draft</option>
+              <option value="published"{% if album['status'] == 'published' %} selected{% endif %}>Published</option>
+            </select>
+          </label>
+          <label>Cover photograph
+            <select name="cover_photo_id">
+              <option value="">None</option>
+              {% for photo in photos %}
+              <option value="{{ photo['id'] }}"{% if album['cover_photo_id'] == photo['id'] %} selected{% endif %}>{{ photo['position'] }} — {{ photo['original_filename'] }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <h2>Photographs</h2>
+          <div class="admin-photo-list">
+            {% for photo in photos %}
+            <fieldset class="admin-photo">
+              <legend>{{ photo['original_filename'] }}</legend>
+              <img src="{{ stored_photo_url(photo['preview_path'], album['slug']) }}" alt="">
+              <label>Position <input type="number" name="position_{{ photo['id'] }}" value="{{ photo['position'] }}" min="1" required></label>
+              <label>Alternative text <textarea name="alt_text_{{ photo['id'] }}" rows="2">{{ photo['alt_text'] or '' }}</textarea></label>
+              <label>Caption <textarea name="caption_{{ photo['id'] }}" rows="2">{{ photo['caption'] or '' }}</textarea></label>
+              <label>Tags <input name="tags_{{ photo['id'] }}" value="{{ photo_tags[photo['id']] }}" placeholder="portrait, liverpool"></label>
+              <button class="danger-button" type="submit" formmethod="post" formaction="{{ url_for('admin.remove_photo', album_id=album['id'], photo_id=photo['id']) }}" onclick="return confirm('Remove this photograph? If it is not used by another album, its CMS files and database record will be deleted.')">Remove photograph</button>
+            </fieldset>
+            {% endfor %}
+          </div>
+          <button type="submit">Save album</button>
+        </form>
+
+        <form class="admin-form admin-upload" method="post" action="{{ url_for('admin.upload_photo', album_id=album['id']) }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <h2>Upload photograph</h2>
+          <p>The upload is resized and compressed. The original file is not retained.</p>
+          <label>Photograph <input type="file" name="photograph" accept="image/jpeg,image/png,image/webp" required></label>
+          <label>Alternative text <textarea name="alt_text" rows="2"></textarea></label>
+          <label>Caption <textarea name="caption" rows="2"></textarea></label>
+          <button type="submit">Upload and add to album</button>
+        </form>
+{% endblock %}

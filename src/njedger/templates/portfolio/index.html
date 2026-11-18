@@ -1,0 +1,18 @@
+{% extends "hub_base.html" %}
+
+{% block title %}photographs — njedger.com{% endblock %}
+{% block description %}Photography by Nicholas Edger{% endblock %}
+{% block content %}
+        <div class="album-years">
+          {% for group in groups %}
+          <section class="album-year" aria-labelledby="albums-{{ group['year'] }}">
+            <h2 class="album-year-heading" id="albums-{{ group['year'] }}">{{ group['year'] }}</h2>
+            <ul class="albums">
+              {% for album in group['albums'] %}
+              <li><a href="{{ url_for('portfolio.album', slug=album['slug']) }}">{{ album['label'] }}</a></li>
+              {% endfor %}
+            </ul>
+          </section>
+          {% endfor %}
+        </div>
+{% endblock %}

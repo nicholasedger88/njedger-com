@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+
+{% block title %}new album — njedger.com{% endblock %}
+
+{% block admin_content %}
+        <div class="admin-actions">
+          <a href="{{ url_for('admin.albums') }}">Back to albums</a>
+        </div>
+        <form class="admin-form" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Title <input name="title" value="{{ values['title'] }}" required></label>
+          <label>URL slug <input name="slug" value="{{ values['slug'] }}" placeholder="created-from-title"></label>
+          <label>Navigation label <input name="label" value="{{ values['label'] }}" placeholder="defaults to title"></label>
+          <label>Description <textarea name="description" rows="5">{{ values['description'] or '' }}</textarea></label>
+          <label>Year <input type="number" name="year" value="{{ values['year'] }}" min="1900" max="2200"></label>
+          <label>Tags <input name="tags" value="{{ values['tags'] }}" placeholder="travel, liverpool">
+            <small>Separate tags with commas.</small>
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="draft"{% if values['status'] == 'draft' %} selected{% endif %}>Draft</option>
+              <option value="published"{% if values['status'] == 'published' %} selected{% endif %}>Published</option>
+            </select>
+          </label>
+          <button type="submit">Create album</button>
+        </form>
+{% endblock %}

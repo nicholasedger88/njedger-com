@@ -1,0 +1,17 @@
+{% extends "hub_base.html" %}
+
+{% block title %}blog — njedger.com{% endblock %}
+{% block description %}Daily writing by Nicholas Edger.{% endblock %}
+{% block content %}
+        <div class="entry-list">
+          {% for entry in entries %}
+          <article>
+            <time datetime="{{ entry['published_at'] }}">{{ entry['published_at']|display_date }}</time>
+            <h2><a href="{{ blog_entry_url(entry) }}">{{ entry['title'] }}</a></h2>
+            {% if entry['excerpt'] %}<p>{{ entry['excerpt'] }}</p>{% endif %}
+          </article>
+          {% else %}
+          <p>No blog entries have been published yet.</p>
+          {% endfor %}
+        </div>
+{% endblock %}

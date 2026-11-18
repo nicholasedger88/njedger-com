@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+
+{% block title %}blog administration — njedger.com{% endblock %}
+
+{% block admin_content %}
+        <div class="admin-actions">
+          <a href="{{ url_for('admin.create_entry') }}">New entry</a>
+        </div>
+        <form class="admin-filters" method="get">
+          <label>Search
+            <input type="search" name="q" value="{{ filters['q'] }}" placeholder="Title or URL slug">
+          </label>
+          <label>Type
+            <select name="kind">
+              <option value="">All types</option>
+              <option value="blog"{% if filters['kind'] == 'blog' %} selected{% endif %}>Blog posts</option>
+              <option value="story"{% if filters['kind'] == 'story' %} selected{% endif %}>Stories</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="">All statuses</option>
+              <option value="draft"{% if filters['status'] == 'draft' %} selected{% endif %}>Draft</option>
+              <option value="published"{% if filters['status'] == 'published' %} selected{% endif %}>Published</option>
+            </select>
+          </label>
+          <label>Published from
+            <input type="date" name="date_from" value="{{ filters['date_from'] }}">
+          </label>
+          <label>Published to
+            <input type="date" name="date_to" value="{{ filters['date_to'] }}">
+          </label>
+          <div class="admin-filter-actions">
+            <button type="submit">Apply filters</button>
+            {% if filters_active %}<a href="{{ url_for('admin.index') }}">Clear</a>{% endif %}
+          </div>
+        </form>
+        <p class="admin-filter-summary">{{ entries|length }} {{ 'result' if entries|length == 1 else 'results' }}</p>
+        <div class="admin-table-wrap"><table class="admin-table">
+          <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Published</th><th>Public page</th></tr></thead>
+          <tbody>
+            {% for entry in entries %}
+            <tr>
+              <td><a href="{{ url_for('admin.edit_entry', entry_id=entry['id']) }}">{{ entry['title'] }}</a></td>
+              <td>{{ 'Blog post' if entry['kind'] == 'blog' else 'Story' }}</td>
+              <td>{{ entry['status'] }}</td>
+              <td>{{ entry['published_at'] or '—' }}</td>
+              <td>{% if public_entry_url(entry) %}<a href="{{ public_entry_url(entry) }}">View</a>{% else %}—{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">{{ 'No entries match these filters.' if filters_active else 'No entries yet.' }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+{% endblock %}

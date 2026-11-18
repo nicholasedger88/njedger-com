@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ album['title'] }} — njedger.com{% endblock %}
+{% block description %}Photography by Nicholas Edger{% endblock %}
+{% block content %}
+        {% if album['description'] %}<p class="album-description">{{ album['description'] }}</p>{% endif %}
+        <div class="gallery">
+          {% for photo in photographs %}
+          <a class="photo" href="{{ photo['image_url'] }}" aria-label="{{ photo['label'] }}, full size">
+            <img src="{{ photo['image_url'] }}" alt="{{ photo['label'] }}" width="{{ photo['width'] }}" height="{{ photo['height'] }}" loading="{{ photo['loading'] }}" decoding="async">
+            {% if photo['caption'] %}<span class="photo-caption">{{ photo['caption'] }}</span>{% endif %}
+            {% if photo['has_metadata'] %}
+            <span class="photo-exif">
+              {% if photo['camera'] %}<span class="photo-exif-camera">{{ photo['camera'] }}</span>{% endif %}{% for item in photo['technical'] %}<span>{{ item }}</span>{% endfor %}
+              {% if photo['capture_date'] %}<time datetime="{{ photo['datetime'] }}">{{ photo['capture_date'] }}</time>{% endif %}
+            </span>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+{% endblock %}

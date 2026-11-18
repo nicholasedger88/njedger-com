@@ -1,0 +1,89 @@
+.album-years {
+  display: grid;
+  gap: 52px;
+}
+
+.album-year-heading {
+  margin: 0 0 22px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.albums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px;
+}
+
+.gallery a { display: block; }
+
+.gallery .photo {
+  text-decoration: none;
+}
+
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-exif {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1px 12px;
+  padding-top: 7px;
+  color: #707070;
+  font-family: inherit;
+  font-size: 0.625rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-align: right;
+}
+
+.album-description {
+  max-width: 70ch;
+  margin: 0 0 40px;
+}
+
+.photo-caption {
+  display: block;
+  padding-top: 7px;
+  color: #202020;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.photo-exif-camera {
+  color: #202020;
+}
+
+.photo-exif time {
+  flex-basis: 100%;
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery { grid-template-columns: 1fr; gap: 24px; }
+}
+
+@media (max-width: 360px) {
+  .albums { grid-template-columns: 1fr; }
+  .photo-exif { gap: 1px 10px; }
+}
