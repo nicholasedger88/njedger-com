@@ -1,6 +1,7 @@
 """Single-user administration authentication and CSRF protection."""
 
 import secrets
+import re
 from functools import wraps
 from pathlib import Path
 
@@ -32,7 +33,9 @@ def validate_csrf():
     """Reject a state-changing request without the session token."""
     supplied = request.form.get("csrf_token", "")
     expected = session.get("csrf_token", "")
-    if not supplied or not expected or not secrets.compare_digest(supplied, expected):
+    if not supplied or not expected or not secrets.compare_digest(
+        supplied.encode("utf-8"), expected.encode("utf-8")
+    ):
         abort(400)
 
 
@@ -56,7 +59,10 @@ def login():
         valid = (
             username
             and password_hash
-            and secrets.compare_digest(request.form.get("username", ""), username)
+            and secrets.compare_digest(
+                request.form.get("username", "").encode("utf-8"),
+                username.encode("utf-8"),
+            )
             and check_password_hash(password_hash, request.form.get("password", ""))
         )
         if valid:
@@ -89,11 +95,16 @@ def setup_admin_command(username, password):
     instance_path.mkdir(parents=True, exist_ok=True)
     config_path = instance_path / "config.py"
     secret_key = secrets.token_hex(32)
-    contents = (
-        f"SECRET_KEY = {secret_key!r}\n"
-        f"ADMIN_USERNAME = {username!r}\n"
-        f"ADMIN_PASSWORD_HASH = {generate_password_hash(password)!r}\n"
-    )
+    contents = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+    values = {
+        "SECRET_KEY": secret_key,
+        "ADMIN_USERNAME": username,
+        "ADMIN_PASSWORD_HASH": generate_password_hash(password),
+    }
+    for key, value in values.items():
+        line = f"{key} = {value!r}"
+        pattern = rf"(?m)^{re.escape(key)}\s*=.*$"
+        contents = re.sub(pattern, line, contents) if re.search(pattern, contents) else contents + line + "\n"
     config_path.write_text(contents, encoding="utf-8")
     config_path.chmod(0o600)
     click.echo(f"Administrator configured in {config_path}")

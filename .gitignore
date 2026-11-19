@@ -10,12 +10,3 @@ storage/*.sqlite-wal
 uploads/
 *.log
 error_log
-
-# Existing site content is deployed and backed up separately; never publish it
-# to the code repository.
-index.html
-assets/video/
-stories/
-portfolio/photos/
-portfolio/index.html
-portfolio/albums.json

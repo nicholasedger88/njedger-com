@@ -10,6 +10,7 @@
               <li><a href="{{ url_for('admin.index') }}"{% if endpoint in ('admin.index', 'admin.create_entry', 'admin.edit_entry') %} aria-current="page"{% endif %}>writing</a></li>
               <li><a href="{{ url_for('admin.albums') }}"{% if endpoint in ('admin.albums', 'admin.create_album', 'admin.edit_album', 'admin.upload_photo', 'admin.remove_photo') %} aria-current="page"{% endif %}>albums</a></li>
               <li><a href="{{ url_for('admin.design_system') }}"{% if endpoint == 'admin.design_system' %} aria-current="page"{% endif %}>design</a></li>
+              <li><a href="{{ url_for('admin.database_schema') }}"{% if endpoint == 'admin.database_schema' %} aria-current="page"{% endif %}>database</a></li>
               <li><a href="{{ url_for('home') }}">view site</a></li>
             </ul>
           </nav>

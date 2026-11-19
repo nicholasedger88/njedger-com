@@ -168,6 +168,63 @@
   background: var(--color-surface-muted);
 }
 
+.erd-intro { max-width: var(--measure-reading); }
+
+.erd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  color: var(--color-muted);
+}
+
+.erd-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.erd-key::before {
+  width: 1.5rem;
+  border-top: 2px solid var(--color-primary);
+  content: "";
+}
+
+.erd-fk { color: var(--color-primary); }
+
+.erd-diagram-wrap {
+  max-width: 72rem;
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.erd-diagram { display: block; min-width: 68rem; width: 100%; height: auto; }
+.erd-links { fill: none; stroke: var(--color-primary); stroke-width: 2; }
+.erd-links path { vector-effect: non-scaling-stroke; }
+#erd-arrow path { fill: var(--color-primary); }
+.erd-node rect { fill: var(--color-canvas); stroke: var(--color-border); stroke-width: 1.5; }
+.erd-node text { fill: var(--color-text); font-family: var(--font-body); font-size: 13px; }
+.erd-node .erd-node-title { font-size: 16px; font-weight: 700; }
+.erd-node .erd-node-fk { fill: var(--color-primary); }
+.erd-junction rect { fill: var(--color-primary-soft); }
+.erd-support rect { stroke-dasharray: 4 3; }
+
+.erd-dbml {
+  max-width: 72rem;
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.erd-dbml pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  background: var(--color-surface-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
 @media (max-width: 720px) {
   .admin-photo-list { grid-template-columns: 1fr; }
   .admin-navigation { align-items: flex-start; flex-direction: column; }

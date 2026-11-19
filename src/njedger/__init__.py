@@ -3,7 +3,7 @@
 import os
 import secrets
 
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, abort, render_template, send_from_directory, session
 
 from . import admin, auth, db
 from .blog import blueprint as blog_blueprint
@@ -47,24 +47,22 @@ def create_app(test_config=None):
     app.register_blueprint(stories_blueprint)
     app.register_blueprint(tags_blueprint)
 
-    @app.get("/style.css")
-    def site_stylesheet():
-        return send_from_directory(db.PROJECT_ROOT, "style.css")
-
-    @app.get("/stories/style.css")
-    def story_stylesheet():
-        return send_from_directory(db.PROJECT_ROOT / "stories", "style.css")
-
-    @app.get("/portfolio/style.css")
-    def portfolio_stylesheet():
-        return send_from_directory(db.PROJECT_ROOT / "portfolio", "style.css")
-
-    @app.get("/assets/<path:filename>")
-    def site_asset(filename):
-        return send_from_directory(db.PROJECT_ROOT / "assets", filename)
-
     @app.get("/media/photos/<path:filename>")
     def uploaded_photo(filename):
+        stored_path = f"uploads/photos/{filename.rsplit('/', 1)[-1]}"
+        allowed = db.get_db().execute(
+            """
+            SELECT 1 FROM photos AS p
+            JOIN album_photos AS ap ON ap.photo_id = p.id
+            JOIN albums AS a ON a.id = ap.album_id
+            WHERE (p.file_path = ? OR p.thumbnail_path = ?)
+              AND a.status = 'published'
+            LIMIT 1
+            """,
+            (stored_path, stored_path),
+        ).fetchone()
+        if allowed is None and not session.get("is_admin"):
+            abort(404)
         return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
     @app.errorhandler(413)

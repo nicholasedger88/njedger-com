@@ -94,14 +94,11 @@ def test_draft_can_be_created_then_published(blog_app):
 
     index = client.get("/blog/")
     assert index.status_code == 200
-    assert b'class="video-background-page"' in index.data
-    assert b"/assets/video/birds-background.mp4" in index.data
     assert b"My First Entry" in index.data
     assert b"/blog/2026/11/15/my-first-entry/" in index.data
 
     entry = client.get("/blog/2026/11/15/my-first-entry/")
     assert entry.status_code == 200
-    assert b'class="video-background-page"' not in entry.data
     assert b"First paragraph." in entry.data
     assert b"Second paragraph." in entry.data
     assert b'href="/blog/">blog</a>' in entry.data
@@ -132,6 +129,7 @@ def test_shared_admin_navigation_switches_modules(blog_app):
     assert b'href="/admin/" aria-current="page">writing</a>' in writing.data
     assert b'href="/admin/albums/">albums</a>' in writing.data
     assert b'href="/admin/design/">design</a>' in writing.data
+    assert b'href="/admin/database/">database</a>' in writing.data
     assert b"collections" not in writing.data
     assert b'href="/">view site</a>' in writing.data
     assert b'action="/admin/logout"' in writing.data
@@ -147,6 +145,10 @@ def test_shared_admin_navigation_switches_modules(blog_app):
     complementary = client.get("/admin/design/?palette=complementary")
     assert b'data-palette="complementary"' in complementary.data
     assert b'href="/admin/design/?palette=complementary" aria-current="true"' in complementary.data
+    database = client.get("/admin/database/")
+    assert b"Database schema" in database.data
+    assert b"entry_photos" in database.data
+    assert b"DBML reference" in database.data
     assert client.get("/admin/collections/").status_code == 404
     assert client.get("/collections/").status_code == 404
 

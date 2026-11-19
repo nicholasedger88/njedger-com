@@ -64,9 +64,11 @@ def detail(year, month, day, slug):
         """,
         (slug,),
     ).fetchone()
-    if entry is None or published_date(entry["published_at"]).date() != datetime(
-        year, month, day
-    ).date():
+    try:
+        requested_date = datetime(year, month, day).date()
+    except ValueError:
+        abort(404)
+    if entry is None or published_date(entry["published_at"]).date() != requested_date:
         abort(404)
     paragraphs = entry["body"].split("\n\n") if entry["body_format"] == "plain" else None
     return render_template(

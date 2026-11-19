@@ -11,24 +11,24 @@
         <form class="admin-form" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <p>URL slug: {{ album['slug'] }}</p>
-          <label>Title <input name="title" value="{{ album['title'] }}" required></label>
-          <label>Navigation label <input name="label" value="{{ album['label'] or album['title'] }}"></label>
-          <label>Description <textarea name="description" rows="5">{{ album['description'] or '' }}</textarea></label>
-          <label>Tags <input name="tags" value="{{ album_tags }}" placeholder="travel, black and white">
+          <label>Title <input name="title" value="{{ submitted.get('title', album['title']) if submitted else album['title'] }}" required></label>
+          <label>Navigation label <input name="label" value="{{ submitted.get('label', album['label'] or album['title']) if submitted else album['label'] or album['title'] }}"></label>
+          <label>Description <textarea name="description" rows="5">{{ submitted.get('description', album['description'] or '') if submitted else album['description'] or '' }}</textarea></label>
+          <label>Tags <input name="tags" value="{{ submitted.get('tags', album_tags) if submitted else album_tags }}" placeholder="travel, black and white">
             <small>Separate tags with commas.</small>
           </label>
-          <label>Year <input type="number" name="year" value="{{ album['year'] or '' }}" min="1900" max="2200"></label>
+          <label>Year <input type="number" name="year" value="{{ submitted.get('year', album['year'] or '') if submitted else album['year'] or '' }}" min="1900" max="2200"></label>
           <label>Status
             <select name="status">
-              <option value="draft"{% if album['status'] == 'draft' %} selected{% endif %}>Draft</option>
-              <option value="published"{% if album['status'] == 'published' %} selected{% endif %}>Published</option>
+              <option value="draft"{% if (submitted.get('status') if submitted else album['status']) == 'draft' %} selected{% endif %}>Draft</option>
+              <option value="published"{% if (submitted.get('status') if submitted else album['status']) == 'published' %} selected{% endif %}>Published</option>
             </select>
           </label>
           <label>Cover photograph
             <select name="cover_photo_id">
               <option value="">None</option>
               {% for photo in photos %}
-              <option value="{{ photo['id'] }}"{% if album['cover_photo_id'] == photo['id'] %} selected{% endif %}>{{ photo['position'] }} — {{ photo['original_filename'] }}</option>
+              <option value="{{ photo['id'] }}"{% if (submitted.get('cover_photo_id') if submitted else album['cover_photo_id'])|string == photo['id']|string %} selected{% endif %}>{{ photo['position'] }} — {{ photo['original_filename'] }}</option>
               {% endfor %}
             </select>
           </label>
@@ -38,11 +38,11 @@
             {% for photo in photos %}
             <fieldset class="admin-photo">
               <legend>{{ photo['original_filename'] }}</legend>
-              <img src="{{ stored_photo_url(photo['preview_path'], album['slug']) }}" alt="">
-              <label>Position <input type="number" name="position_{{ photo['id'] }}" value="{{ photo['position'] }}" min="1" required></label>
-              <label>Alternative text <textarea name="alt_text_{{ photo['id'] }}" rows="2">{{ photo['alt_text'] or '' }}</textarea></label>
-              <label>Caption <textarea name="caption_{{ photo['id'] }}" rows="2">{{ photo['caption'] or '' }}</textarea></label>
-              <label>Tags <input name="tags_{{ photo['id'] }}" value="{{ photo_tags[photo['id']] }}" placeholder="portrait, liverpool"></label>
+              <img src="{{ stored_photo_url(photo['preview_path']) }}" alt="">
+              <label>Position <input type="number" name="position_{{ photo['id'] }}" value="{{ submitted.get('position_' ~ photo['id'], photo['position']) if submitted else photo['position'] }}" min="1" required></label>
+              <label>Alternative text <textarea name="alt_text_{{ photo['id'] }}" rows="2">{{ submitted.get('alt_text_' ~ photo['id'], photo['alt_text'] or '') if submitted else photo['alt_text'] or '' }}</textarea></label>
+              <label>Caption <textarea name="caption_{{ photo['id'] }}" rows="2">{{ submitted.get('caption_' ~ photo['id'], photo['caption'] or '') if submitted else photo['caption'] or '' }}</textarea></label>
+              <label>Tags <input name="tags_{{ photo['id'] }}" value="{{ submitted.get('tags_' ~ photo['id'], photo_tags[photo['id']]) if submitted else photo_tags[photo['id']] }}" placeholder="portrait, liverpool"></label>
               <button class="danger-button" type="submit" formmethod="post" formaction="{{ url_for('admin.remove_photo', album_id=album['id'], photo_id=photo['id']) }}" onclick="return confirm('Remove this photograph? If it is not used by another album, its CMS files and database record will be deleted.')">Remove photograph</button>
             </fieldset>
             {% endfor %}

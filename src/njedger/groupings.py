@@ -61,12 +61,7 @@ def tag_detail(slug):
     ).fetchall()
     photos = get_db().execute(
         """
-        SELECT p.alt_text,
-               COALESCE(
-                   p.thumbnail_path,
-                   (SELECT pf.file_path FROM photo_files pf
-                    WHERE pf.photo_id = p.id AND pf.is_primary = 1 LIMIT 1)
-               ) AS preview_path
+        SELECT p.alt_text, COALESCE(p.thumbnail_path, p.file_path) AS preview_path
         FROM photos p JOIN photo_tags pt ON pt.photo_id = p.id
         WHERE pt.tag_id = ? AND EXISTS (
             SELECT 1 FROM album_photos ap JOIN albums a ON a.id = ap.album_id

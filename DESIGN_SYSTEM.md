@@ -1,8 +1,7 @@
 # Design system
 
 The live Flask site uses `src/njedger/static/design-system.css` as its shared
-design source. The legacy root and section stylesheets remain only as static
-rollback material.
+design source.
 
 ## Structure
 

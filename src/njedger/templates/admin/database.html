@@ -1,0 +1,80 @@
+{% extends "admin/base.html" %}
+
+{% block title %}database schema — njedger.com{% endblock %}
+
+{% block admin_content %}
+  <h2>Database schema</h2>
+  <p class="erd-intro">A live reference for the SQLite content model. Every line labelled <span class="erd-fk">FK</span> points to the related table; junction tables model the many-to-many relationships.</p>
+
+  <div class="erd-legend" aria-label="Diagram legend">
+    <span class="erd-key"><strong>PK</strong> primary key</span>
+    <span class="erd-key"><span class="erd-fk">FK</span> foreign key</span>
+    <span class="erd-key">junction table = many-to-many</span>
+  </div>
+
+  <div class="erd-diagram-wrap" tabindex="0" aria-label="Entity relationship diagram. Lines point from foreign keys to their referenced primary keys.">
+    <svg class="erd-diagram" viewBox="0 0 1240 830" role="img" aria-labelledby="erd-title erd-description">
+      <title id="erd-title">Content database entity relationship diagram</title>
+      <desc id="erd-description">Entries, photos, albums, and tags connect through junction tables. Connector arrows terminate at the table containing the referenced primary key.</desc>
+      <defs><marker id="erd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+      <g class="erd-links" marker-end="url(#erd-arrow)">
+        <path d="M 250 160 H 330" />
+        <path d="M 145 370 V 250" /><path d="M 250 445 H 330" />
+        <path d="M 435 370 H 580 V 160 H 620" /><path d="M 435 370 V 280" />
+        <path d="M 620 430 H 280 V 220 H 250" /><path d="M 830 430 H 910" />
+        <path d="M 1015 370 V 250 H 830" /><path d="M 1120 430 H 1145 V 180 H 1120" />
+        <path d="M 725 590 V 280" /><path d="M 830 650 H 870 V 180 H 910" />
+        <path d="M 250 650 H 290 V 280 H 330" />
+      </g>
+      <g class="erd-node" transform="translate(40 70)"><rect width="210" height="180" rx="3" /><text class="erd-node-title" x="16" y="28">entries</text><text x="16" y="60">● id  PK</text><text x="16" y="85">kind · slug · title</text><text x="16" y="110">body · status · published_at</text><text class="erd-node-fk" x="16" y="140">↗ featured_photo_id  FK</text></g>
+      <g class="erd-node" transform="translate(330 70)"><rect width="210" height="210" rx="3" /><text class="erd-node-title" x="16" y="28">photos</text><text x="16" y="60">● id  PK</text><text x="16" y="85">file_path · checksum</text><text x="16" y="110">width · height · thumbnail_path</text><text x="16" y="135">alt_text · caption</text><text x="16" y="160">metadata_json · managed</text></g>
+      <g class="erd-node" transform="translate(620 70)"><rect width="210" height="180" rx="3" /><text class="erd-node-title" x="16" y="28">albums</text><text x="16" y="60">● id  PK</text><text x="16" y="85">slug · title · label</text><text x="16" y="110">year · status · published_at</text><text class="erd-node-fk" x="16" y="140">↗ cover_photo_id  FK</text></g>
+      <g class="erd-node" transform="translate(910 70)"><rect width="210" height="110" rx="3" /><text class="erd-node-title" x="16" y="28">tags</text><text x="16" y="60">● id  PK</text><text x="16" y="85">slug · name</text></g>
+      <g class="erd-node erd-junction" transform="translate(40 370)"><rect width="210" height="150" rx="3" /><text class="erd-node-title" x="16" y="28">entry_photos</text><text class="erd-node-fk" x="16" y="60">↗ entry_id  FK</text><text class="erd-node-fk" x="16" y="85">↗ photo_id  FK</text><text x="16" y="115">position · caption_override</text></g>
+      <g class="erd-node erd-junction" transform="translate(330 370)"><rect width="210" height="150" rx="3" /><text class="erd-node-title" x="16" y="28">album_photos</text><text class="erd-node-fk" x="16" y="60">↗ album_id  FK</text><text class="erd-node-fk" x="16" y="85">↗ photo_id  FK</text><text x="16" y="115">position · caption_override</text></g>
+      <g class="erd-node erd-junction" transform="translate(620 370)"><rect width="210" height="125" rx="3" /><text class="erd-node-title" x="16" y="28">entry_tags</text><text class="erd-node-fk" x="16" y="60">↗ entry_id  FK</text><text class="erd-node-fk" x="16" y="85">↗ tag_id  FK</text></g>
+      <g class="erd-node erd-junction" transform="translate(910 370)"><rect width="210" height="125" rx="3" /><text class="erd-node-title" x="16" y="28">album_tags</text><text class="erd-node-fk" x="16" y="60">↗ album_id  FK</text><text class="erd-node-fk" x="16" y="85">↗ tag_id  FK</text></g>
+      <g class="erd-node erd-junction" transform="translate(620 590)"><rect width="210" height="125" rx="3" /><text class="erd-node-title" x="16" y="28">photo_tags</text><text class="erd-node-fk" x="16" y="60">↗ photo_id  FK</text><text class="erd-node-fk" x="16" y="85">↗ tag_id  FK</text></g>
+      <g class="erd-node erd-support" transform="translate(40 590)"><rect width="210" height="125" rx="3" /><text class="erd-node-title" x="16" y="28">photo_files</text><text class="erd-node-fk" x="16" y="60">↗ photo_id  FK</text><text x="16" y="85">file_path · is_primary</text></g>
+      <g class="erd-node erd-support" transform="translate(910 590)"><rect width="210" height="110" rx="3" /><text class="erd-node-title" x="16" y="28">redirects</text><text x="16" y="60">● old_path  PK</text><text x="16" y="85">new_path · status_code</text></g>
+    </svg>
+  </div>
+
+  <details class="erd-dbml">
+    <summary>DBML reference</summary>
+    <pre><code>Table entries {
+  id integer [pk]
+  featured_photo_id integer [ref: &gt; photos.id]
+}
+Table photos { id integer [pk] }
+Table photo_files {
+  file_path text [pk]
+  photo_id integer [ref: &gt; photos.id]
+}
+Table albums {
+  id integer [pk]
+  cover_photo_id integer [ref: &gt; photos.id]
+}
+Table tags { id integer [pk] }
+Table entry_photos {
+  entry_id integer [ref: &gt; entries.id]
+  photo_id integer [ref: &gt; photos.id]
+}
+Table album_photos {
+  album_id integer [ref: &gt; albums.id]
+  photo_id integer [ref: &gt; photos.id]
+}
+Table entry_tags {
+  entry_id integer [ref: &gt; entries.id]
+  tag_id integer [ref: &gt; tags.id]
+}
+Table album_tags {
+  album_id integer [ref: &gt; albums.id]
+  tag_id integer [ref: &gt; tags.id]
+}
+Table photo_tags {
+  photo_id integer [ref: &gt; photos.id]
+  tag_id integer [ref: &gt; tags.id]
+}</code></pre>
+  </details>
+{% endblock %}

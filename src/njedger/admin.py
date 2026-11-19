@@ -165,6 +165,13 @@ def design_system():
     )
 
 
+@blueprint.get("/database/")
+@admin_required
+def database_schema():
+    """Show the application data model without exposing database contents."""
+    return render_template("admin/database.html", current_section=None)
+
+
 @blueprint.route("/entries/new", methods=("GET", "POST"))
 @admin_required
 def create_entry():
@@ -256,25 +263,15 @@ def get_album(album_id):
 
 
 def get_album_photos(album):
-    prefix = f"portfolio/photos/{album['slug']}/images/"
     return get_db().execute(
         """
-        SELECT p.*, ap.position,
-               COALESCE(
-                   p.thumbnail_path,
-                   (SELECT album_file.file_path FROM photo_files AS album_file
-                    WHERE album_file.photo_id = p.id
-                      AND album_file.file_path GLOB ? LIMIT 1),
-                   (SELECT primary_file.file_path FROM photo_files AS primary_file
-                    WHERE primary_file.photo_id = p.id
-                      AND primary_file.is_primary = 1 LIMIT 1)
-               ) AS preview_path
+        SELECT p.*, ap.position, COALESCE(p.thumbnail_path, p.file_path) AS preview_path
         FROM album_photos AS ap
         JOIN photos AS p ON p.id = ap.photo_id
         WHERE ap.album_id = ?
         ORDER BY ap.position
         """,
-        (f"{prefix}*", album["id"]),
+        (album["id"],),
     ).fetchall()
 
 
@@ -402,9 +399,11 @@ def edit_album(album_id):
     if album is None:
         return ("Album not found", 404)
     photos = get_album_photos(album)
+    submitted = None
 
     if request.method == "POST":
         validate_csrf()
+        submitted = request.form
         title = request.form.get("title", "").strip()
         label = request.form.get("label", "").strip() or title
         description = request.form.get("description", "").strip() or None
@@ -493,6 +492,7 @@ def edit_album(album_id):
     return render_template(
         "admin/album_form.html",
         album=album,
+        submitted=submitted,
         photos=photos,
         album_tags=tags_for(get_db(), "album", album_id),
         photo_tags={
@@ -525,6 +525,7 @@ def upload_photo(album_id):
             current_app.config["JPEG_QUALITY"],
         )
         connection = get_db()
+        connection.execute("BEGIN IMMEDIATE")
         existing = connection.execute(
             "SELECT id, file_path FROM photos WHERE source_checksum = ? OR checksum = ?",
             (processed.source_checksum, processed.display_checksum),
@@ -558,9 +559,8 @@ def upload_photo(album_id):
                     original_width, original_height, alt_text, caption, captured_at,
                     camera_make, camera_model, lens, exposure_seconds, aperture, iso,
                     focal_length_mm, orientation, metadata_json, thumbnail_path,
-                    source_checksum, source_system, source_id, managed
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                          'cms-upload', ?, 1)
+                    source_checksum, managed
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                 """,
                 (
                     display_path,
@@ -584,17 +584,9 @@ def upload_photo(album_id):
                     metadata.metadata_json,
                     thumbnail_path,
                     processed.source_checksum,
-                    processed.source_checksum,
                 ),
             )
             photo_id = cursor.lastrowid
-            connection.execute(
-                """
-                INSERT INTO photo_files (file_path, photo_id, original_filename, is_primary)
-                VALUES (?, ?, ?, 1)
-                """,
-                (display_path, photo_id, secure_filename(uploaded.filename) or "upload"),
-            )
 
         membership = connection.execute(
             "SELECT 1 FROM album_photos WHERE album_id = ? AND photo_id = ?",
@@ -623,7 +615,12 @@ def upload_photo(album_id):
         flash(str(error), "error")
     except Exception:
         if processed is not None:
-            remove_created_files(processed)
+            existing = get_db().execute(
+                "SELECT 1 FROM photos WHERE source_checksum = ? OR checksum = ?",
+                (processed.source_checksum, processed.display_checksum),
+            ).fetchone()
+            if existing is None:
+                remove_created_files(processed)
         get_db().rollback()
         raise
     return redirect(url_for("admin.edit_album", album_id=album_id))
@@ -637,6 +634,7 @@ def remove_photo(album_id, photo_id):
     if album is None:
         return ("Album not found", 404)
     connection = get_db()
+    connection.execute("BEGIN IMMEDIATE")
     photo = connection.execute(
         """
         SELECT p.* FROM photos AS p
@@ -684,21 +682,31 @@ def remove_photo(album_id, photo_id):
     other_memberships = connection.execute(
         "SELECT COUNT(*) FROM album_photos WHERE photo_id = ?", (photo_id,)
     ).fetchone()[0]
+    writing_references = connection.execute(
+        """
+        SELECT EXISTS(SELECT 1 FROM entry_photos WHERE photo_id = ?)
+            OR EXISTS(SELECT 1 FROM entries WHERE featured_photo_id = ?)
+        """,
+        (photo_id, photo_id),
+    ).fetchone()[0]
     managed_files = []
-    if other_memberships == 0:
+    if other_memberships == 0 and not writing_references:
         if photo["managed"]:
             managed_files = [photo["file_path"], photo["thumbnail_path"]]
         connection.execute("DELETE FROM photos WHERE id = ?", (photo_id,))
     connection.commit()
-
-    upload_folder = Path(current_app.config["UPLOAD_FOLDER"])
     for stored_path in managed_files:
-        if stored_path:
-            (upload_folder / secure_filename(stored_path.rsplit("/", 1)[-1])).unlink(
+        if stored_path and not connection.execute(
+            "SELECT 1 FROM photos WHERE file_path = ? OR thumbnail_path = ? LIMIT 1",
+            (stored_path, stored_path),
+        ).fetchone():
+            (Path(current_app.config["UPLOAD_FOLDER"]) / stored_path.rsplit("/", 1)[-1]).unlink(
                 missing_ok=True
             )
     if other_memberships:
         flash("Photograph removed from this album. It remains in another album.", "success")
+    elif writing_references:
+        flash("Photograph removed from this album. It remains attached to writing.", "success")
     else:
-        flash("Photograph deleted.", "success")
+        flash("Photograph deleted. Its managed files will be cleaned up safely.", "success")
     return redirect(url_for("admin.edit_album", album_id=album_id))

@@ -8,7 +8,7 @@ from flask import current_app, g
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATABASE = PROJECT_ROOT / "storage" / "site.sqlite"
-MIGRATIONS = PROJECT_ROOT / "database" / "migrations"
+MIGRATIONS = Path(__file__).with_name("migrations")
 
 
 def connect(database):
@@ -50,15 +50,23 @@ def migrate(connection, migrations=MIGRATIONS):
         for row in connection.execute("SELECT version FROM schema_migrations")
     }
 
-    for migration in sorted(Path(migrations).glob("*.sql")):
+    migration_files = sorted(Path(migrations).glob("*.sql"))
+    if not migration_files:
+        raise RuntimeError(f"No SQL migrations found in {migrations}")
+    for migration in migration_files:
         if migration.name in applied:
             continue
-        connection.executescript(migration.read_text(encoding="utf-8"))
-        connection.execute(
-            "INSERT INTO schema_migrations (version) VALUES (?)",
-            (migration.name,),
-        )
-        connection.commit()
+        try:
+            connection.executescript(
+                "BEGIN IMMEDIATE;\n"
+                + migration.read_text(encoding="utf-8")
+                + "\nINSERT INTO schema_migrations (version) VALUES ("
+                + repr(migration.name)
+                + ");\nCOMMIT;"
+            )
+        except sqlite3.Error:
+            connection.rollback()
+            raise
 
 
 @click.command("init-db")

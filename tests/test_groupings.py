@@ -25,13 +25,6 @@ def grouping_app(tmp_path):
             ("a" * 64,),
         ).lastrowid
         connection.execute(
-            """
-            INSERT INTO photo_files (file_path, photo_id, original_filename, is_primary)
-            VALUES ('uploads/photos/tagged.jpg', ?, 'tagged.jpg', 1)
-            """,
-            (photo,),
-        )
-        connection.execute(
             "INSERT INTO album_photos (album_id, photo_id, position) VALUES (?, ?, 1)",
             (first, photo),
         )
@@ -117,8 +110,6 @@ def test_tag_page_combines_writing_albums_and_photographs(grouping_app):
 
     index = client.get("/tags/")
     assert index.status_code == 200
-    assert b'class="video-background-page"' in index.data
-    assert b"/assets/video/birds-background.mp4" in index.data
     assert b"Liverpool" in index.data
     assert b"Daily Life" in index.data
 

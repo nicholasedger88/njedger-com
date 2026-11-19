@@ -17,11 +17,8 @@ def test_initial_migration_creates_content_tables(tmp_path):
     assert {
         "entries",
         "photos",
-        "photo_files",
         "albums",
         "tags",
         "redirects",
         "schema_migrations",
     } <= tables
-    assert "collections" not in tables
-    assert "collection_albums" not in tables

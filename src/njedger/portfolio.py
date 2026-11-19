@@ -1,11 +1,8 @@
 """Public photograph album pages."""
 
 from datetime import datetime
-from pathlib import PurePosixPath
+from flask import Blueprint, abort, render_template, url_for
 
-from flask import Blueprint, abort, render_template, send_from_directory, url_for
-
-from . import db
 from .db import get_db
 
 blueprint = Blueprint("portfolio", __name__, url_prefix="/portfolio")
@@ -48,15 +45,11 @@ def format_capture_date(value):
     return captured.isoformat(), display
 
 
-def stored_photo_url(file_path, album_slug=None):
-    path = PurePosixPath(file_path)
-    if path.parts[:2] == ("uploads", "photos"):
-        return url_for("uploaded_photo", filename=path.name)
-    slug = album_slug or path.parts[2]
-    return url_for("portfolio.image_file", slug=slug, filename=path.name)
+def stored_photo_url(file_path):
+    return url_for("uploaded_photo", filename=file_path.rsplit("/", 1)[-1])
 
 
-def photo_view(row, album_title, album_slug):
+def photo_view(row, album_title):
     position = row["position"]
     datetime_value, capture_date = format_capture_date(row["captured_at"])
     metadata = [
@@ -72,7 +65,7 @@ def photo_view(row, album_title, album_slug):
         "position": position,
         "label": row["alt_text"] or f"{album_title} — photograph {position}",
         "caption": row["caption"],
-        "image_url": stored_photo_url(row["file_path"], album_slug),
+        "image_url": stored_photo_url(row["file_path"]),
         "width": row["width"],
         "height": row["height"],
         "loading": "eager" if position <= 2 else "lazy",
@@ -120,31 +113,18 @@ def album(slug):
     ).fetchone()
     if album_record is None:
         abort(404)
-    prefix = f"portfolio/photos/{slug}/images/"
     rows = get_db().execute(
         """
-        SELECT p.*, ap.position,
-               COALESCE(
-                   (SELECT album_file.file_path
-                    FROM photo_files AS album_file
-                    WHERE album_file.photo_id = p.id
-                      AND album_file.file_path GLOB ?
-                    LIMIT 1),
-                   (SELECT primary_file.file_path
-                    FROM photo_files AS primary_file
-                    WHERE primary_file.photo_id = p.id
-                      AND primary_file.is_primary = 1
-                    LIMIT 1)
-               ) AS file_path
+        SELECT p.*, ap.position
         FROM album_photos AS ap
         JOIN photos AS p ON p.id = ap.photo_id
-        WHERE ap.album_id = ?
+        WHERE ap.album_id = ? AND p.managed = 1
         ORDER BY ap.position
         """,
-        (f"{prefix}*", album_record["id"]),
+        (album_record["id"],),
     ).fetchall()
     photographs = [
-        photo_view(row, album_record["title"], album_record["slug"]) for row in rows
+        photo_view(row, album_record["title"]) for row in rows
     ]
     return render_template(
         "portfolio/album.html",
@@ -153,12 +133,4 @@ def album(slug):
         current_section="photographs",
         current_label=album_record["label"],
     )
-
-
-@blueprint.get("/photos/<slug>/images/<path:filename>")
-def image_file(slug, filename):
-    folder = db.PROJECT_ROOT / "portfolio" / "photos" / slug / "images"
-    return send_from_directory(folder, filename)
-
-
 blueprint.add_app_template_global(stored_photo_url)
