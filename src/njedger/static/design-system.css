@@ -644,6 +644,12 @@ body[data-section="home"] .home-hero {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.home-doodle .doodle-spark {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
 .section-heading {
   display: inline-block;
   min-width: min(100%, 20rem);
