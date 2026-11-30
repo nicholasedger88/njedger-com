@@ -3,6 +3,7 @@
 {% block title %}{{ current_section }} — njedger.com{% endblock %}
 {% block description %}{{ 'Daily observations' if current_section == 'diary' else 'Daily creative writing' }} by Nicholas Edger.{% endblock %}
 {% block content %}
+        <h2 class="section-heading">{{ 'Diary' if current_section == 'diary' else 'Creative' }}</h2>
         <p class="writing-intro">{{ 'Observations from the day, sometimes with a photograph.' if current_section == 'diary' else 'A space for daily creative pieces and abstract writing.' }}</p>
         <div class="entry-list">
           {% for entry in entries %}

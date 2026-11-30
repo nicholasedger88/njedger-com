@@ -1,49 +1,47 @@
-# Design system
+# Design system: a notebook with one loud cover
 
-The live Flask site uses `src/njedger/static/design-system.css` as its shared
-design source. The `experiment/primary-colour-abstract-design` branch explores
-a graphic poster direction: yellow framing, cobalt blue, vivid red, black type,
-and a small vocabulary of circles, bars, and squares. The reading surface stays
-warm white so long pieces remain comfortable to read.
+The live Flask site uses `src/njedger/static/design-system.css`. This branch
+develops the primary-colour experiment into a more personal visual language:
+one expressive cover, quiet reading pages, and a small ink drawing that belongs
+to the site instead of a collection of abstract shapes.
 
-## Structure
+## Colour
 
-The stylesheet has four layers:
+| Role | Colour | Use |
+| --- | --- | --- |
+| Chalk | `#f8f3e9` | Page background and light text on strong fields |
+| Ink | `#171717` | Body text, rules, drawing |
+| Lapis | `#2944c7` | Home cover and stories |
+| Persimmon | `#e84a37` | Creative writing |
+| Yolk | `#f2cf43` | Diary and the occasional small mark |
+| Secondary ink | `#56524b` | Dates and supporting text |
 
-1. Foundations define colour, type, spacing, layout, borders, and motion.
-2. Base elements define the default HTML appearance.
-3. Layouts define page containers and responsive structure.
-4. Components define navigation, writing, albums, photographs, and previews.
+Keep most of each page chalk and ink. Give a section one saturated colour at a
+time. The home cover is lapis; diary uses yolk; creative uses persimmon; stories
+use lapis; photography stays neutral so the photographs supply the colour.
+Avoid cycling colours through cards or repeating all three accents in one view.
 
-The authenticated reference page is available at `/admin/design/`. It renders
-the live tokens and representative components.
+## Type and composition
 
-Use `/admin/design/?palette=complementary` to compare the older warm-neutral,
-deep-blue, and burnt-orange palette. The preview is isolated to that page.
+Use plain sans-serif for navigation, labels, and interface text. Use Georgia for
+the home name, writing titles, and longer personal text. The contrast should
+feel editorial without requiring a downloaded font. Keep body text at least
+16px and preserve generous line height for reading.
 
-## Change a palette
+The wordmark is modest and lowercase. Navigation uses regular-case links with
+an underline for the active section. Indexes use thin ruled rows, not cards.
+The home cover is the only large colour plane. A slightly uneven drawing of an
+open notebook supplies the recurring character. Keep it sparse; it should not
+become a decoration on every page.
 
-Edit the semantic colour tokens at the start of `design-system.css`:
+## Implementation
 
-```css
-:root {
-  --color-canvas: #fffdf5;
-  --color-surface: #ffe44f;
-  --color-text: #141414;
-  --color-muted: #414141;
-}
-```
+Foundation tokens sit at the start of `design-system.css`; section colour is
+assigned with `data-section` on the page body. Components should use tokens
+instead of repeating a colour value. The authenticated reference page at
+`/admin/design/` renders the live tokens and representative components.
+`/admin/design/?palette=complementary` retains the earlier warm-neutral palette
+for comparison on that page only.
 
-Components must use tokens such as `--color-text`. Do not repeat a colour value
-inside a component unless it has a unique visual purpose.
-
-## Add or change a component
-
-- Reuse existing foundation tokens.
-- Keep the component independent of a specific page where practical.
-- Add a representative example to `/admin/design/`.
-- Check narrow and wide layouts.
-- Preserve visible keyboard focus and reduced-motion behaviour.
-
-Add a new token only when an existing token does not describe the intended
-purpose. Do not add a framework or CSS build step for token substitution.
+Check narrow and wide layouts, visible keyboard focus, and reduced-motion
+behaviour whenever components change. No CSS framework or build step is needed.

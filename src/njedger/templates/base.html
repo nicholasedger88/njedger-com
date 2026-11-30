@@ -10,7 +10,7 @@
     {% block styles %}{% endblock %}
     {% block head %}{% endblock %}
   </head>
-  <body{% block body_attributes %}{% endblock %}>
+  <body data-section="{{ current_section or 'admin' }}"{% block body_attributes %}{% endblock %}>
     {% block background %}{% endblock %}
     <div class="page">
       <header id="top">
