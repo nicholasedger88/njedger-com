@@ -31,12 +31,12 @@ feel editorial without requiring a downloaded font. Keep body text at least
 The full-screen home cover carries `njedger.com` with the existing biography
 directly beneath it. Its navigation sits on the same lapis field at the top
 edge, within easy reach on narrow screens. Other public pages put their
-highlighted section title at the top;
-the entry title stays in the reading area. Navigation uses regular-case links
+highlighted section title at the top; the entry title stays in the reading
+area. Navigation uses regular-case links
 with an underline for the active section. A single section-colour rule follows
-the navigation. Indexes use thin ruled rows, not cards. A slightly uneven
-drawing of an open notebook supplies the home character. Keep it sparse; it
-should not become a decoration on every page.
+the navigation. Indexes use thin ruled rows, not cards. A slightly uneven ink
+drawing of a notebook writing on its own page supplies the home character.
+Keep it sparse; it should not become a decoration on every page.
 
 ## Implementation
 

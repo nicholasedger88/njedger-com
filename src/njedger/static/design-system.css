@@ -624,23 +624,29 @@ body[data-section="home"] .home-hero {
   font-size: clamp(1.05rem, 1.5vw, 1.3rem);
   line-height: 1.5;
 }
-.home-doodle { display: block; width: min(100%, 25rem); margin-inline: auto; overflow: visible; }
-.home-doodle .doodle-page { fill: var(--color-canvas); stroke: var(--color-text); stroke-width: 5; stroke-linejoin: round; }
+.home-doodle { display: block; width: min(100%, 28rem); margin-inline: auto; overflow: visible; }
+.home-doodle .doodle-page { fill: var(--color-canvas); stroke: var(--color-text); stroke-width: 4.5; stroke-linejoin: round; }
 .home-doodle .doodle-eye { fill: var(--color-text); }
 .home-doodle .doodle-leg,
-.home-doodle .doodle-shoe,
+.home-doodle .doodle-foot,
 .home-doodle .doodle-arm,
-.home-doodle .doodle-spine,
-.home-doodle .doodle-face,
-.home-doodle .doodle-mouth,
-.home-doodle .doodle-rule {
+.home-doodle .doodle-writing {
   fill: none;
   stroke: var(--color-text);
-  stroke-width: 5;
+  stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.home-doodle .doodle-spark { fill: none; stroke: var(--color-surface); stroke-width: 7; stroke-linecap: round; }
+.home-doodle .doodle-spine,
+.home-doodle .doodle-mouth,
+.home-doodle .doodle-pencil,
+.home-doodle .doodle-script {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .section-heading {
   display: inline-block;
   min-width: min(100%, 20rem);
@@ -687,7 +693,7 @@ body[data-section="diary"] .section-heading { color: var(--color-text); }
 
 @media (max-width: 48rem) {
   .home-hero { grid-template-columns: 1fr; gap: var(--space-4); }
-  .home-doodle { width: min(75%, 18rem); }
+  .home-doodle { width: min(90%, 20rem); }
 }
 @media (max-width: 40rem) {
   header { padding: var(--space-6) 0 var(--space-3); }
