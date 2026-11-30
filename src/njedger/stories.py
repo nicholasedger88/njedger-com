@@ -3,6 +3,7 @@
 from flask import Blueprint, abort, render_template
 
 from .db import get_db
+from .entry_images import render_entry_body
 
 blueprint = Blueprint("stories", __name__, url_prefix="/stories")
 
@@ -29,7 +30,7 @@ def index():
 def detail(slug):
     story = get_db().execute(
         """
-        SELECT slug, title, body, body_format
+        SELECT id, slug, title, body, body_format
         FROM entries
         WHERE kind = 'story' AND status = 'published' AND slug = ?
         """,
@@ -38,11 +39,10 @@ def detail(slug):
     if story is None:
         abort(404)
 
-    paragraphs = story["body"].split("\n\n") if story["body_format"] == "plain" else None
     return render_template(
         "stories/detail.html",
         story=story,
-        paragraphs=paragraphs,
+        rendered_body=render_entry_body(story),
         current_section="stories",
         current_label=story["title"],
     )

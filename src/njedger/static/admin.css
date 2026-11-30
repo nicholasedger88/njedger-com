@@ -44,6 +44,7 @@
 }
 
 .admin-form label { display: grid; gap: 8px; }
+.admin-form label[hidden] { display: none; }
 
 .admin-form input,
 .admin-form textarea,
@@ -52,7 +53,7 @@
 .admin-actions button {
   padding: 0.625rem var(--space-3);
   border: var(--border-width) solid var(--color-muted);
-  border-radius: var(--border-radius);
+  border-radius: 0.25rem;
   background: var(--color-canvas);
   color: var(--color-text);
   font: inherit;
@@ -99,7 +100,7 @@
   min-height: 2.5rem;
   padding: 0.625rem var(--space-3);
   border: var(--border-width) solid var(--color-muted);
-  border-radius: var(--border-radius);
+  border-radius: 0.25rem;
   background: var(--color-canvas);
   color: var(--color-text);
   font: inherit;
@@ -167,6 +168,31 @@
   object-fit: contain;
   background: var(--color-surface-muted);
 }
+
+.admin-entry-images {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure-form);
+  margin-top: var(--space-5);
+}
+
+.admin-entry-image {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-soft);
+}
+
+.admin-entry-image img {
+  width: 100px;
+  height: 80px;
+  object-fit: contain;
+  background: var(--color-surface-muted);
+}
+
+.admin-entry-image div { display: grid; gap: var(--space-2); }
+.admin-entry-image small { color: var(--color-muted); }
 
 .erd-intro { max-width: var(--measure-reading); }
 

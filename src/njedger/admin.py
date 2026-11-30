@@ -1,4 +1,4 @@
-"""Minimal administration pages for blog entries."""
+"""Administration pages for writing and photographs."""
 
 from datetime import date, datetime
 from pathlib import Path
@@ -8,6 +8,7 @@ from flask import (
     Blueprint,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -16,9 +17,10 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 from .auth import admin_required, validate_csrf
-from .blog import blog_entry_url
+from .blog import dated_entry_url
 from .db import get_db
 from .image_processing import process_upload, remove_created_files
+from .entry_images import entry_photos
 from .taxonomy import slugify, sync_tags, tags_for
 
 blueprint = Blueprint("admin", __name__, url_prefix="/admin")
@@ -47,20 +49,27 @@ def like_pattern(value):
     return f"%{escaped}%"
 
 
-def parse_publication(value, status, kind):
+def parse_publication(value, status, writing_type):
     if not value and status != "published":
         return None
     timezone = ZoneInfo(current_app.config["SITE_TIMEZONE"])
     if not value:
-        if kind == "blog":
+        if writing_type in {"diary", "creative"}:
             return datetime.now(timezone).replace(microsecond=0).isoformat()
         return None
     return datetime.fromisoformat(value).replace(tzinfo=timezone).isoformat()
 
 
 def form_values(entry=None):
+    requested_type = (
+        request.form.get("writing_type")
+        if request.method == "POST"
+        else request.args.get("writing_type")
+    )
     values = {
-        "kind": request.form.get("kind", "blog"),
+        "writing_type": requested_type or (
+            "story" if request.form.get("kind") == "story" else "creative"
+        ),
         "title": request.form.get("title", ""),
         "slug": request.form.get("slug", ""),
         "excerpt": request.form.get("excerpt", ""),
@@ -74,6 +83,10 @@ def form_values(entry=None):
         values = dict(entry)
         if values.get("published_at"):
             values["published_at"] = values["published_at"][:16]
+    elif request.method == "GET" and values["writing_type"] == "diary":
+        now = datetime.now(ZoneInfo(current_app.config["SITE_TIMEZONE"]))
+        values["title"] = f"{now.day} {now.strftime('%B %Y')}"
+        values["published_at"] = now.strftime("%Y-%m-%dT%H:%M")
     return values
 
 
@@ -81,14 +94,16 @@ def validate_entry(values, entry_id=None):
     errors = []
     values["title"] = values["title"].strip()
     values["slug"] = slugify(values["slug"] or values["title"])
-    values["excerpt"] = values["excerpt"].strip() or None
+    values["excerpt"] = (
+        None if values["writing_type"] == "diary" else values["excerpt"].strip() or None
+    )
     if not values["title"]:
         errors.append("A title is required.")
     if not values["slug"]:
         errors.append("A URL slug is required.")
     if not values["body"].strip():
         errors.append("The entry body is required.")
-    if values["kind"] not in {"blog", "story"}:
+    if values["writing_type"] not in {"diary", "creative", "story"}:
         errors.append("The entry type is invalid.")
     if values["body_format"] not in {"plain", "html"}:
         errors.append("The body format is invalid.")
@@ -96,13 +111,13 @@ def validate_entry(values, entry_id=None):
         errors.append("The publication status is invalid.")
     try:
         values["published_at"] = parse_publication(
-            values["published_at"], values["status"], values["kind"]
+            values["published_at"], values["status"], values["writing_type"]
         )
     except ValueError:
         errors.append("The publication date is invalid.")
     existing = get_db().execute(
         "SELECT id FROM entries WHERE kind = ? AND slug = ? AND id != ?",
-        (values["kind"], values["slug"], entry_id or 0),
+        ("story" if values["writing_type"] == "story" else "blog", values["slug"], entry_id or 0),
     ).fetchone()
     if existing:
         errors.append("That URL slug is already in use.")
@@ -114,20 +129,20 @@ def validate_entry(values, entry_id=None):
 def index():
     filters = {
         "q": query_text("q"),
-        "kind": query_choice("kind", {"blog", "story"}),
+        "writing_type": query_choice("writing_type", {"diary", "creative", "story"}),
         "status": query_choice("status", {"draft", "published"}),
         "date_from": query_date("date_from"),
         "date_to": query_date("date_to"),
     }
-    conditions = ["kind IN ('blog', 'story')"]
+    conditions = []
     parameters = []
     if filters["q"]:
         conditions.append("(title LIKE ? ESCAPE '\\' OR slug LIKE ? ESCAPE '\\')")
         pattern = like_pattern(filters["q"])
         parameters.extend((pattern, pattern))
-    if filters["kind"]:
-        conditions.append("kind = ?")
-        parameters.append(filters["kind"])
+    if filters["writing_type"]:
+        conditions.append("writing_type = ?")
+        parameters.append(filters["writing_type"])
     if filters["status"]:
         conditions.append("status = ?")
         parameters.append(filters["status"])
@@ -140,9 +155,9 @@ def index():
 
     entries = get_db().execute(
         f"""
-        SELECT id, kind, title, slug, status, published_at, updated_at
+        SELECT id, writing_type, title, slug, status, published_at, updated_at
         FROM entries
-        WHERE {" AND ".join(conditions)}
+        {"WHERE " + " AND ".join(conditions) if conditions else ""}
         ORDER BY updated_at DESC, id DESC
         """,
         parameters,
@@ -184,11 +199,12 @@ def create_entry():
             cursor = connection.execute(
                 """
                 INSERT INTO entries (
-                    kind, slug, title, excerpt, body, body_format, status, published_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    kind, writing_type, slug, title, excerpt, body, body_format, status, published_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    values["kind"], values["slug"], values["title"], values["excerpt"],
+                    "story" if values["writing_type"] == "story" else "blog",
+                    values["writing_type"], values["slug"], values["title"], values["excerpt"],
                     values["body"], values["body_format"], values["status"],
                     values["published_at"],
                 ),
@@ -200,7 +216,7 @@ def create_entry():
         for error in errors:
             flash(error, "error")
     return render_template(
-        "admin/entry_form.html", entry=None, values=values, current_section=None
+        "admin/entry_form.html", entry=None, values=values, photos=[], current_section=None
     )
 
 
@@ -208,7 +224,7 @@ def create_entry():
 @admin_required
 def edit_entry(entry_id):
     entry = get_db().execute(
-        "SELECT * FROM entries WHERE id = ? AND kind IN ('blog', 'story')", (entry_id,)
+        "SELECT * FROM entries WHERE id = ?", (entry_id,)
     ).fetchone()
     if entry is None:
         return ("Entry not found", 404)
@@ -217,7 +233,7 @@ def edit_entry(entry_id):
         values["tags"] = tags_for(get_db(), "entry", entry_id)
     if request.method == "POST":
         validate_csrf()
-        values["kind"] = entry["kind"]
+        values["writing_type"] = entry["writing_type"]
         errors = validate_entry(values, entry_id)
         if not errors:
             connection = get_db()
@@ -235,13 +251,113 @@ def edit_entry(entry_id):
                 ),
             )
             sync_tags(connection, "entry", entry_id, values["tags"])
+            for photo in entry_photos(entry_id):
+                field = f"caption_{photo['id']}"
+                if field in request.form:
+                    connection.execute(
+                        "UPDATE entry_photos SET caption_override = ? WHERE entry_id = ? AND photo_id = ?",
+                        (request.form[field].strip()[:500], entry_id, photo["id"]),
+                    )
             connection.commit()
             flash("Entry saved.", "success")
             return redirect(url_for("admin.edit_entry", entry_id=entry_id))
         for error in errors:
             flash(error, "error")
     return render_template(
-        "admin/entry_form.html", entry=entry, values=values, current_section=None
+        "admin/entry_form.html", entry=entry, values=values,
+        photos=entry_photos(entry_id), current_section=None
+    )
+
+
+@blueprint.post("/entries/<int:entry_id>/images")
+@admin_required
+def upload_entry_image(entry_id):
+    validate_csrf()
+    entry = get_db().execute(
+        "SELECT id FROM entries WHERE id = ?", (entry_id,)
+    ).fetchone()
+    if entry is None:
+        return ("Entry not found", 404)
+    uploaded = request.files.get("photograph")
+    if uploaded is None or not uploaded.filename:
+        return jsonify(error="Choose a photograph to upload."), 400
+
+    processed = None
+    try:
+        processed = process_upload(
+            uploaded,
+            current_app.config["UPLOAD_FOLDER"],
+            min(current_app.config["DISPLAY_MAX_SIZE"], 1600),
+            min(current_app.config["THUMBNAIL_MAX_SIZE"], 400),
+            min(current_app.config["JPEG_QUALITY"], 78),
+        )
+        connection = get_db()
+        connection.execute("BEGIN IMMEDIATE")
+        existing = connection.execute(
+            "SELECT id FROM photos WHERE source_checksum = ? OR checksum = ?",
+            (processed.source_checksum, processed.display_checksum),
+        ).fetchone()
+        caption = request.form.get("caption", "").strip()[:500] or None
+        alt_text = request.form.get("alt_text", "").strip()[:500] or None
+        if existing:
+            photo_id = existing["id"]
+            remove_created_files(processed)
+        else:
+            cursor = connection.execute(
+                """
+                INSERT INTO photos (
+                    file_path, original_filename, checksum, width, height,
+                    original_width, original_height, alt_text, caption, thumbnail_path,
+                    source_checksum, managed
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    f"uploads/photos/{processed.display_path.name}",
+                    secure_filename(uploaded.filename) or "upload",
+                    processed.display_checksum, processed.width, processed.height,
+                    processed.original_width, processed.original_height, alt_text,
+                    caption, f"uploads/photos/{processed.thumbnail_path.name}",
+                    processed.source_checksum,
+                ),
+            )
+            photo_id = cursor.lastrowid
+
+        membership = connection.execute(
+            "SELECT 1 FROM entry_photos WHERE entry_id = ? AND photo_id = ?",
+            (entry_id, photo_id),
+        ).fetchone()
+        if membership is None:
+            position = connection.execute(
+                "SELECT COALESCE(MAX(position), 0) + 1 FROM entry_photos WHERE entry_id = ?",
+                (entry_id,),
+            ).fetchone()[0]
+            connection.execute(
+                "INSERT INTO entry_photos (entry_id, photo_id, position, caption_override) VALUES (?, ?, ?, ?)",
+                (entry_id, photo_id, position, caption),
+            )
+        elif caption:
+            connection.execute(
+                "UPDATE entry_photos SET caption_override = ? WHERE entry_id = ? AND photo_id = ?",
+                (caption, entry_id, photo_id),
+            )
+        connection.commit()
+    except ValueError as error:
+        if processed is not None:
+            remove_created_files(processed)
+        return jsonify(error=str(error)), 400
+    except Exception:
+        get_db().rollback()
+        if processed is not None:
+            remove_created_files(processed)
+        raise
+
+    photo = next(photo for photo in entry_photos(entry_id) if photo["id"] == photo_id)
+    return jsonify(
+        id=photo_id,
+        marker=f"[[image:{photo_id}]]",
+        thumbnail_url=url_for("uploaded_photo", filename=photo["preview_path"].rsplit("/", 1)[-1]),
+        filename=photo["original_filename"],
+        caption=photo["caption"] or "",
     )
 
 
@@ -249,10 +365,10 @@ def edit_entry(entry_id):
 def public_entry_url(entry):
     if entry["status"] != "published":
         return None
-    if entry["kind"] == "story":
+    if entry["writing_type"] == "story":
         return url_for("stories.detail", slug=entry["slug"])
     if entry["published_at"]:
-        return blog_entry_url(entry)
+        return dated_entry_url(entry)
     return None
 
 

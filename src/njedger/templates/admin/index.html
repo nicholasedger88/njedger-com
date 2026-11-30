@@ -1,9 +1,10 @@
 {% extends "admin/base.html" %}
 
-{% block title %}blog administration — njedger.com{% endblock %}
+{% block title %}writing administration — njedger.com{% endblock %}
 
 {% block admin_content %}
         <div class="admin-actions">
+          <a href="{{ url_for('admin.create_entry', writing_type='diary') }}">New diary entry</a>
           <a href="{{ url_for('admin.create_entry') }}">New entry</a>
         </div>
         <form class="admin-filters" method="get">
@@ -11,10 +12,11 @@
             <input type="search" name="q" value="{{ filters['q'] }}" placeholder="Title or URL slug">
           </label>
           <label>Type
-            <select name="kind">
+            <select name="writing_type">
               <option value="">All types</option>
-              <option value="blog"{% if filters['kind'] == 'blog' %} selected{% endif %}>Blog posts</option>
-              <option value="story"{% if filters['kind'] == 'story' %} selected{% endif %}>Stories</option>
+              <option value="diary"{% if filters['writing_type'] == 'diary' %} selected{% endif %}>Diary</option>
+              <option value="creative"{% if filters['writing_type'] == 'creative' %} selected{% endif %}>Creative</option>
+              <option value="story"{% if filters['writing_type'] == 'story' %} selected{% endif %}>Stories</option>
             </select>
           </label>
           <label>Status
@@ -42,7 +44,7 @@
             {% for entry in entries %}
             <tr>
               <td><a href="{{ url_for('admin.edit_entry', entry_id=entry['id']) }}">{{ entry['title'] }}</a></td>
-              <td>{{ 'Blog post' if entry['kind'] == 'blog' else 'Story' }}</td>
+              <td>{{ {'diary': 'Diary', 'creative': 'Creative', 'story': 'Story'}[entry['writing_type']] }}</td>
               <td>{{ entry['status'] }}</td>
               <td>{{ entry['published_at'] or '—' }}</td>
               <td>{% if public_entry_url(entry) %}<a href="{{ public_entry_url(entry) }}">View</a>{% else %}—{% endif %}</td>

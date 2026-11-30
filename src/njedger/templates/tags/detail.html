@@ -6,7 +6,7 @@
         {% if entries %}
         <section class="grouping-section"><h3>Writing</h3><ul>
           {% for entry in entries %}
-          <li><a href="{{ url_for('stories.detail', slug=entry['slug']) if entry['kind'] == 'story' else blog_entry_url(entry) }}">{{ entry['title'] }}</a></li>
+          <li><a href="{{ public_entry_url(entry) }}">{{ entry['title'] }}</a></li>
           {% endfor %}
         </ul></section>
         {% endif %}

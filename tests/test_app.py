@@ -8,6 +8,8 @@ def test_home_page():
     assert response.status_code == 200
     assert b"Writing, reading, photography" in response.data
     assert b"/blog/" in response.data
+    assert b"/diary/" in response.data
+    assert b"writing" in response.data
     assert b"/portfolio/" in response.data
     assert b"/stories/index.html" in response.data
     assert b"/tags/" not in response.data

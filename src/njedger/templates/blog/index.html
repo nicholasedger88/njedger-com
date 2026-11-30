@@ -1,17 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}blog — njedger.com{% endblock %}
-{% block description %}Daily writing by Nicholas Edger.{% endblock %}
+{% block title %}{{ current_section }} — njedger.com{% endblock %}
+{% block description %}{{ 'Daily observations' if current_section == 'diary' else 'Daily creative writing' }} by Nicholas Edger.{% endblock %}
 {% block content %}
+        <p class="writing-intro">{{ 'Observations from the day, sometimes with a photograph.' if current_section == 'diary' else 'A space for daily creative pieces and abstract writing.' }}</p>
         <div class="entry-list">
           {% for entry in entries %}
           <article>
-            <time datetime="{{ entry['published_at'] }}">{{ entry['published_at']|display_date }}</time>
-            <h2><a href="{{ blog_entry_url(entry) }}">{{ entry['title'] }}</a></h2>
+            {% if current_section != 'diary' %}<time datetime="{{ entry['published_at'] }}">{{ entry['published_at']|display_date }}</time>{% endif %}
+            <h2><a href="{{ dated_entry_url(entry) }}">{{ entry['title'] }}</a></h2>
             {% if entry['excerpt'] %}<p>{{ entry['excerpt'] }}</p>{% endif %}
           </article>
           {% else %}
-          <p>No blog entries have been published yet.</p>
+          <p>No {{ current_section }} entries have been published yet.</p>
           {% endfor %}
         </div>
 {% endblock %}

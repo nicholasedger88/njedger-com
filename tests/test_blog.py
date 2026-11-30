@@ -1,4 +1,7 @@
 import pytest
+import re
+from io import BytesIO
+from PIL import Image
 from werkzeug.security import generate_password_hash
 
 from njedger import create_app, db
@@ -101,8 +104,77 @@ def test_draft_can_be_created_then_published(blog_app):
     assert entry.status_code == 200
     assert b"First paragraph." in entry.data
     assert b"Second paragraph." in entry.data
-    assert b'href="/blog/">blog</a>' in entry.data
+    assert b'href="/blog/">creative</a>' in entry.data
     assert client.get("/blog/2026/11/14/my-first-entry/").status_code == 404
+
+
+def test_diary_has_its_own_editor_type_and_public_pages(blog_app):
+    client = blog_app.test_client()
+    login(client)
+
+    new_diary = client.get("/admin/entries/new?writing_type=diary")
+    assert new_diary.status_code == 200
+    assert re.search(rb'name="title" value="\d{1,2} [A-Za-z]+ \d{4}"', new_diary.data)
+    assert re.search(rb'name="published_at" value="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"', new_diary.data)
+    assert b'id="entry-excerpt-field" hidden' in new_diary.data
+    assert b'/static/writing-form.js' in new_diary.data
+
+    response = client.post(
+        "/admin/entries/new",
+        data={
+            "csrf_token": csrf(client), "writing_type": "diary",
+            "title": "A rainy morning", "slug": "", "excerpt": "A short walk.",
+            "tags": "weather",
+            "body": "Rain on the pavement.", "body_format": "plain",
+            "status": "published", "published_at": "2026-11-30T09:00",
+        },
+    )
+    assert response.status_code == 302
+    edit_path = response.headers["Location"]
+    assert b"Type: Diary" in client.get(edit_path).data
+    assert b'id="entry-excerpt-field" hidden' in client.get(edit_path).data
+    connection = db.connect(blog_app.config["DATABASE"])
+    try:
+        assert connection.execute(
+            "SELECT excerpt FROM entries WHERE slug = 'a-rainy-morning'"
+        ).fetchone()["excerpt"] is None
+    finally:
+        connection.close()
+
+    diary = client.get("/diary/")
+    assert b"A rainy morning" in diary.data
+    assert b"/diary/2026/11/30/a-rainy-morning/" in diary.data
+    assert b"<time " not in diary.data
+    assert b"A rainy morning" not in client.get("/blog/").data
+    detail = client.get("/diary/2026/11/30/a-rainy-morning/")
+    assert detail.status_code == 200
+    assert b"Rain on the pavement." in detail.data
+    assert b"<time " not in detail.data
+    assert b'aria-label="Breadcrumb"' in detail.data
+    assert b'href="/diary/">diary</a>' in detail.data
+    assert b'<span aria-current="page">A rainy morning</span>' in detail.data
+    assert client.get("/blog/2026/11/30/a-rainy-morning/").status_code == 404
+    assert client.get("/diary/2026/11/29/a-rainy-morning/").status_code == 404
+    assert b'href="/diary/2026/11/30/a-rainy-morning/"' in client.get("/tags/weather/").data
+
+    administration = client.get("/admin/?writing_type=diary")
+    assert b"A rainy morning" in administration.data
+    assert b'href="/diary/2026/11/30/a-rainy-morning/">View</a>' in administration.data
+
+
+def test_published_diary_without_date_defaults_to_now(blog_app):
+    client = blog_app.test_client()
+    login(client)
+    response = client.post(
+        "/admin/entries/new",
+        data={
+            "csrf_token": csrf(client), "writing_type": "diary",
+            "title": "Today", "body": "A moment from today.",
+            "body_format": "plain", "status": "published", "published_at": "",
+        },
+    )
+    assert response.status_code == 302
+    assert b"Today" in client.get("/diary/").data
 
 
 def test_login_rejects_wrong_password(blog_app):
@@ -159,13 +231,13 @@ def test_writing_list_filters_by_search_type_status_and_date(blog_app):
         connection.executemany(
             """
             INSERT INTO entries (
-                kind, slug, title, body, body_format, status, published_at
-            ) VALUES (?, ?, ?, 'Body', 'plain', ?, ?)
+                kind, writing_type, slug, title, body, body_format, status, published_at
+            ) VALUES (?, ?, ?, ?, 'Body', 'plain', ?, ?)
             """,
             (
-                ("blog", "older-note", "Older note", "published", "2025-04-10T09:00:00+01:00"),
-                ("blog", "newer-note", "Newer note", "published", "2026-11-17T10:00:00+00:00"),
-                ("story", "quiet-draft", "Quiet draft", "draft", None),
+                ("blog", "creative", "older-note", "Older note", "published", "2025-04-10T09:00:00+01:00"),
+                ("blog", "creative", "newer-note", "Newer note", "published", "2026-11-17T10:00:00+00:00"),
+                ("story", "story", "quiet-draft", "Quiet draft", "draft", None),
             ),
         )
         connection.commit()
@@ -175,7 +247,7 @@ def test_writing_list_filters_by_search_type_status_and_date(blog_app):
     client = blog_app.test_client()
     login(client)
 
-    by_type = client.get("/admin/?kind=story")
+    by_type = client.get("/admin/?writing_type=story")
     assert b"Quiet draft" in by_type.data
     assert b"Newer note" not in by_type.data
 
@@ -260,3 +332,79 @@ def test_editor_can_create_and_publish_a_story(blog_app):
     administration = client.get("/admin/")
     assert b"Story" in administration.data
     assert b'href="/stories/a-new-story.html">View</a>' in administration.data
+
+
+def test_inline_image_upload_stays_out_of_portfolio_and_renders_with_caption(blog_app, tmp_path):
+    blog_app.config["UPLOAD_FOLDER"] = tmp_path / "photos"
+    client = blog_app.test_client()
+    login(client)
+    created = client.post(
+        "/admin/entries/new",
+        data={
+            "csrf_token": csrf(client), "kind": "story", "title": "Illustrated story",
+            "body": "Before.\n\nAfter.", "body_format": "plain", "status": "draft",
+        },
+    )
+    edit_path = created.headers["Location"]
+    entry_id = int(edit_path.split("/")[3])
+    image = Image.new("RGB", (3000, 2000), "#4a7189")
+    stream = BytesIO()
+    image.save(stream, format="JPEG", quality=95)
+    stream.seek(0)
+
+    upload = client.post(
+        f"/admin/entries/{entry_id}/images",
+        data={
+            "csrf_token": csrf(client),
+            "photograph": (stream, "landscape.jpg"),
+            "alt_text": "Blue <landscape>",
+            "caption": "A small <caption> line.",
+        },
+    )
+    assert upload.status_code == 200
+    marker = upload.json["marker"]
+    with db.connect(blog_app.config["DATABASE"]) as connection:
+        photo = connection.execute("SELECT * FROM photos").fetchone()
+        assert connection.execute("SELECT COUNT(*) FROM album_photos").fetchone()[0] == 0
+        assert connection.execute("SELECT COUNT(*) FROM entry_photos").fetchone()[0] == 1
+    assert photo["width"] == 1600
+    assert photo["height"] == 1067
+    assert client.get(upload.json["thumbnail_url"]).status_code == 200
+    with client.session_transaction() as session:
+        session.pop("is_admin")
+    assert client.get(upload.json["thumbnail_url"]).status_code == 404
+    assert client.get("/stories/illustrated-story.html").status_code == 404
+    assert b"landscape.jpg" not in client.get("/portfolio/").data
+
+    login(client)
+    saved = client.post(
+        edit_path,
+        data={
+            "csrf_token": csrf(client), "kind": "story", "title": "Illustrated story",
+            "slug": "illustrated-story", "body": f"Before.\n\n{marker}\n\nAfter.",
+            "body_format": "plain", "status": "published", "published_at": "",
+        },
+    )
+    assert saved.status_code == 302
+    with client.session_transaction() as session:
+        session.pop("is_admin")
+    public = client.get("/stories/illustrated-story.html")
+    assert public.status_code == 200
+    assert b'<figure class="story-image">' in public.data
+    assert b"A small &lt;caption&gt; line." in public.data
+    assert b'alt="Blue &lt;landscape&gt;"' in public.data
+    assert public.data.index(b"Before.") < public.data.index(b"<figure") < public.data.index(b"After.")
+    assert client.get(upload.json["thumbnail_url"]).status_code == 200
+    assert b"landscape.jpg" not in client.get("/portfolio/").data
+
+    login(client)
+    client.post(
+        edit_path,
+        data={
+            "csrf_token": csrf(client), "kind": "story", "title": "Illustrated story",
+            "slug": "illustrated-story", "body": f"Before.\n\n{marker}\n\nAfter.",
+            "body_format": "plain", "status": "published", "published_at": "",
+            f"caption_{photo['id']}": "A revised caption.",
+        },
+    )
+    assert b"A revised caption." in client.get("/stories/illustrated-story.html").data

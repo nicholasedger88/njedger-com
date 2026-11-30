@@ -6,11 +6,7 @@
         <article class="story" aria-labelledby="story-title">
           <h2 id="story-title">{{ story['title'] }}</h2>
           <div class="story-text">
-            {% if story['body_format'] == 'html' %}
-              {{ story['body']|safe }}
-            {% else %}
-              {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
-            {% endif %}
+            {{ rendered_body }}
           </div>
           <nav class="story-navigation" aria-label="Story navigation">
             <a href="#top">back to top</a>

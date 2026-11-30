@@ -1,4 +1,4 @@
-"""Public daily blog pages."""
+"""Public daily creative writing and diary pages."""
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from flask import Blueprint, abort, current_app, render_template, url_for
 
 from .db import get_db
+from .entry_images import render_entry_body
 
 blueprint = Blueprint("blog", __name__, url_prefix="/blog")
 
@@ -24,10 +25,10 @@ def display_date(value):
 
 
 @blueprint.app_template_global()
-def blog_entry_url(entry):
+def dated_entry_url(entry):
     published = published_date(entry["published_at"])
     return url_for(
-        "blog.detail",
+        "diary.detail" if entry["writing_type"] == "diary" else "blog.detail",
         year=published.year,
         month=published.month,
         day=published.day,
@@ -38,31 +39,41 @@ def blog_entry_url(entry):
 @blueprint.get("/index.html")
 @blueprint.get("/")
 def index():
+    return dated_index("creative")
+
+
+def dated_index(writing_type):
     entries = get_db().execute(
         """
-        SELECT slug, title, excerpt, published_at
+        SELECT slug, title, excerpt, published_at, writing_type
         FROM entries
-        WHERE kind = 'blog' AND status = 'published' AND published_at IS NOT NULL
+        WHERE writing_type = ?
+          AND status = 'published' AND published_at IS NOT NULL
         ORDER BY published_at DESC, id DESC
-        """
+        """,
+        (writing_type,),
     ).fetchall()
     return render_template(
         "blog/index.html",
         entries=entries,
-        current_section="blog",
+        current_section=writing_type,
     )
 
 
 @blueprint.get("/<int:year>/<int:month>/<int:day>/<slug>/")
 def detail(year, month, day, slug):
+    return dated_detail("creative", year, month, day, slug)
+
+
+def dated_detail(writing_type, year, month, day, slug):
     entry = get_db().execute(
         """
-        SELECT slug, title, body, body_format, published_at
+        SELECT id, slug, title, body, body_format, published_at
         FROM entries
-        WHERE kind = 'blog' AND status = 'published'
+        WHERE writing_type = ? AND status = 'published'
           AND published_at IS NOT NULL AND slug = ?
         """,
-        (slug,),
+        (writing_type, slug),
     ).fetchone()
     try:
         requested_date = datetime(year, month, day).date()
@@ -70,11 +81,10 @@ def detail(year, month, day, slug):
         abort(404)
     if entry is None or published_date(entry["published_at"]).date() != requested_date:
         abort(404)
-    paragraphs = entry["body"].split("\n\n") if entry["body_format"] == "plain" else None
     return render_template(
         "blog/detail.html",
         entry=entry,
-        paragraphs=paragraphs,
-        current_section="blog",
+        rendered_body=render_entry_body(entry),
+        current_section=writing_type,
         current_label=entry["title"],
     )

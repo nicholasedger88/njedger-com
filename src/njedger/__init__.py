@@ -7,6 +7,7 @@ from flask import Flask, abort, render_template, send_from_directory, session
 
 from . import admin, auth, db
 from .blog import blueprint as blog_blueprint
+from .diary import blueprint as diary_blueprint
 from .groupings import tags_blueprint
 from .portfolio import blueprint as portfolio_blueprint
 from .stories import blueprint as stories_blueprint
@@ -43,6 +44,7 @@ def create_app(test_config=None):
     app.register_blueprint(admin.blueprint)
     app.register_blueprint(auth.blueprint)
     app.register_blueprint(blog_blueprint)
+    app.register_blueprint(diary_blueprint)
     app.register_blueprint(portfolio_blueprint)
     app.register_blueprint(stories_blueprint)
     app.register_blueprint(tags_blueprint)
@@ -61,6 +63,18 @@ def create_app(test_config=None):
             """,
             (stored_path, stored_path),
         ).fetchone()
+        if allowed is None:
+            allowed = db.get_db().execute(
+                """
+                SELECT 1 FROM photos AS p
+                JOIN entry_photos AS ep ON ep.photo_id = p.id
+                JOIN entries AS e ON e.id = ep.entry_id
+                WHERE (p.file_path = ? OR p.thumbnail_path = ?)
+                  AND e.status = 'published'
+                LIMIT 1
+                """,
+                (stored_path, stored_path),
+            ).fetchone()
         if allowed is None and not session.get("is_admin"):
             abort(404)
         return send_from_directory(app.config["UPLOAD_FOLDER"], filename)

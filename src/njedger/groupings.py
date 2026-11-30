@@ -42,7 +42,7 @@ def tag_detail(slug):
         abort(404)
     entries = get_db().execute(
         """
-        SELECT e.kind, e.slug, e.title, e.published_at
+        SELECT e.writing_type, e.slug, e.title, e.status, e.published_at
         FROM entries e JOIN entry_tags et ON et.entry_id = e.id
         WHERE et.tag_id = ? AND e.status = 'published'
           AND (e.kind = 'story' OR e.published_at IS NOT NULL)

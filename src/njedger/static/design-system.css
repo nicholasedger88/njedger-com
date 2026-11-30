@@ -193,6 +193,17 @@ header,
 
 .site-navigation a { text-decoration: none; }
 
+.site-navigation .nav-writing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.site-navigation .nav-writing ul { gap: var(--space-2) var(--space-4); }
+.nav-group-label { color: var(--color-muted); white-space: nowrap; }
+.nav-group-label span { margin-left: var(--space-2); color: var(--color-subtle); }
+
 .site-navigation a[aria-current],
 .site-navigation a:hover { text-decoration: underline; }
 
@@ -238,6 +249,8 @@ header,
 }
 
 .interests li + li { margin-top: 1.25rem; }
+
+.writing-intro { max-width: var(--measure-intro); margin: 0 0 var(--space-7); }
 
 .entry-list {
   display: grid;
@@ -318,6 +331,25 @@ header,
   margin: 0 0 1.4em;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.story-image {
+  margin: var(--space-7) 0;
+}
+
+.story-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.story-image figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
 }
 
 .story-navigation {
