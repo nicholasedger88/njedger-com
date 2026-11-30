@@ -35,7 +35,7 @@ highlighted section title at the top; the entry title stays in the reading
 area. Navigation uses regular-case links
 with an underline for the active section. A single section-colour rule follows
 the navigation. Indexes use thin ruled rows, not cards. A slightly uneven ink
-drawing of a notebook writing on its own page supplies the home character.
+drawing of an open notebook supplies the home character.
 Keep it sparse; it should not become a decoration on every page.
 
 ## Implementation

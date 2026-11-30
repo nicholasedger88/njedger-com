@@ -629,8 +629,7 @@ body[data-section="home"] .home-hero {
 .home-doodle .doodle-eye { fill: var(--color-text); }
 .home-doodle .doodle-leg,
 .home-doodle .doodle-foot,
-.home-doodle .doodle-arm,
-.home-doodle .doodle-writing {
+.home-doodle .doodle-arm {
   fill: none;
   stroke: var(--color-text);
   stroke-width: 4;
@@ -638,9 +637,7 @@ body[data-section="home"] .home-hero {
   stroke-linejoin: round;
 }
 .home-doodle .doodle-spine,
-.home-doodle .doodle-mouth,
-.home-doodle .doodle-pencil,
-.home-doodle .doodle-script {
+.home-doodle .doodle-mouth {
   fill: none;
   stroke: var(--color-text);
   stroke-width: 3;
