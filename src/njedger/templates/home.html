@@ -3,11 +3,26 @@
 {% block description %}Writing, photography, technology, and other interests.{% endblock %}
 
 {% block content %}
-  <p class="interests">
-    Writing, reading, photography, making music, and experimenting
-    with technology. Data, coding, building things for the web,
-    and finding interesting uses for Python, SQL and AI. Running,
-    cycling, long walks, coffee, sourdough bread; occasionally
-    picking up a guitar or ukulele.
-  </p>
+  <section class="home-hero" aria-labelledby="home-heading">
+    <div class="home-hero-copy">
+      <p class="eyebrow">An open collection of things</p>
+      <h2 id="home-heading">Words.<br>Images.<br><em>Whatever<br>comes next.</em></h2>
+    </div>
+    <div class="home-art" aria-hidden="true">
+      <span class="art-circle"></span>
+      <span class="art-bar"></span>
+      <span class="art-square"></span>
+      <span class="art-dot"></span>
+    </div>
+  </section>
+  <div class="home-about">
+    <p class="eyebrow">In the mix</p>
+    <p class="interests">
+      Writing, reading, photography, making music, and experimenting
+      with technology. Data, coding, building things for the web,
+      and finding interesting uses for Python, SQL and AI. Running,
+      cycling, long walks, coffee, sourdough bread; occasionally
+      picking up a guitar or ukulele.
+    </p>
+  </div>
 {% endblock %}

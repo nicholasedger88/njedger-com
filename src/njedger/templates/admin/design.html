@@ -5,10 +5,10 @@
 
 {% block admin_content %}
         <h2>Design system</h2>
-        <p class="stories-note">This page uses the live site tokens and components. Change the foundation tokens in <code>design-system.css</code> to update the design.</p>
+        <p class="stories-note">This page uses the live site tokens and components. The primary-colour experiment uses yellow framing, cobalt blue, red, black type, and simple geometric shapes. Change the foundation tokens in <code>design-system.css</code> to update the design.</p>
 
         <nav class="palette-choices" aria-label="Palette preview">
-          <a href="{{ url_for('admin.design_system') }}"{% if not palette %} aria-current="true"{% endif %}>Current palette</a>
+          <a href="{{ url_for('admin.design_system') }}"{% if not palette %} aria-current="true"{% endif %}>Primary colours</a>
           <a href="{{ url_for('admin.design_system', palette='complementary') }}"{% if palette == 'complementary' %} aria-current="true"{% endif %}>Complementary palette</a>
         </nav>
 

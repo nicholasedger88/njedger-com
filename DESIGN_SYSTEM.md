@@ -1,7 +1,10 @@
 # Design system
 
 The live Flask site uses `src/njedger/static/design-system.css` as its shared
-design source.
+design source. The `experiment/primary-colour-abstract-design` branch explores
+a graphic poster direction: yellow framing, cobalt blue, vivid red, black type,
+and a small vocabulary of circles, bars, and squares. The reading surface stays
+warm white so long pieces remain comfortable to read.
 
 ## Structure
 
@@ -15,9 +18,8 @@ The stylesheet has four layers:
 The authenticated reference page is available at `/admin/design/`. It renders
 the live tokens and representative components.
 
-Use `/admin/design/?palette=complementary` to preview the proposed warm-neutral,
-deep-blue, and burnt-orange palette. The preview is isolated to that page. It
-does not change the public site.
+Use `/admin/design/?palette=complementary` to compare the older warm-neutral,
+deep-blue, and burnt-orange palette. The preview is isolated to that page.
 
 ## Change a palette
 
@@ -25,10 +27,10 @@ Edit the semantic colour tokens at the start of `design-system.css`:
 
 ```css
 :root {
-  --color-canvas: #fff;
-  --color-surface: #fafaf9;
-  --color-text: #202020;
-  --color-muted: #707070;
+  --color-canvas: #fffdf5;
+  --color-surface: #ffe44f;
+  --color-text: #141414;
+  --color-muted: #414141;
 }
 ```
 
