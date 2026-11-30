@@ -28,11 +28,13 @@ the home name, writing titles, and longer personal text. The contrast should
 feel editorial without requiring a downloaded font. Keep body text at least
 16px and preserve generous line height for reading.
 
-The wordmark is modest and lowercase. Navigation uses regular-case links with
-an underline for the active section. Indexes use thin ruled rows, not cards.
-The home cover is the only large colour plane. A slightly uneven drawing of an
-open notebook supplies the recurring character. Keep it sparse; it should not
-become a decoration on every page.
+The home cover carries `njedger.com` with the existing biography directly
+beneath it. Other public pages put their highlighted section title at the top;
+the entry title stays in the reading area. Navigation uses regular-case links
+with an underline for the active section. A single section-colour rule follows
+the navigation. Indexes use thin ruled rows, not cards. A slightly uneven
+drawing of an open notebook supplies the home character. Keep it sparse; it
+should not become a decoration on every page.
 
 ## Implementation
 

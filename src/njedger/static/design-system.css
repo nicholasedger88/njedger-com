@@ -557,6 +557,7 @@ nav { font-size: var(--font-size-label); letter-spacing: 0; }
 .nav-group-label span { color: var(--color-muted); }
 .breadcrumbs { font-size: var(--font-size-sm); }
 main { flex: 1; padding: clamp(2.5rem, 6vw, 5rem) 0 var(--space-10); }
+body[data-section="home"] main { padding-top: var(--space-8); }
 
 a:focus-visible,
 button:focus-visible,
@@ -582,16 +583,22 @@ textarea:focus-visible { outline-color: var(--color-primary); }
   background: var(--color-primary);
   color: var(--color-canvas);
 }
-.home-hero h2 {
+.home-hero h1 {
   margin: 0;
+  color: var(--color-canvas);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(4.4rem, 8vw, 8.5rem);
+  font-size: clamp(2.65rem, 5vw, 5.5rem);
   font-weight: 400;
-  letter-spacing: -0.07em;
-  line-height: 0.93;
+  letter-spacing: -0.065em;
+  line-height: 1;
 }
-.home-hero h2 span { color: var(--color-surface); }
-.home-subtitle { max-width: 21rem; margin: var(--space-6) 0 0; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.35; }
+.home-hero .interests {
+  max-width: 34rem;
+  margin: var(--space-7) 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+}
 .home-doodle { display: block; width: min(100%, 25rem); margin-inline: auto; overflow: visible; }
 .home-doodle .doodle-page { fill: var(--color-canvas); stroke: var(--color-text); stroke-width: 5; stroke-linejoin: round; }
 .home-doodle .doodle-eye { fill: var(--color-text); }
@@ -609,17 +616,6 @@ textarea:focus-visible { outline-color: var(--color-primary); }
   stroke-linejoin: round;
 }
 .home-doodle .doodle-spark { fill: none; stroke: var(--color-surface); stroke-width: 7; stroke-linecap: round; }
-.home-about {
-  display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr);
-  gap: var(--space-6);
-  max-width: 67rem;
-  margin-top: clamp(3rem, 6vw, 6rem);
-  padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--color-text);
-}
-.interests { max-width: 43rem; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1.45; }
-
 .section-heading {
   display: inline-block;
   min-width: min(100%, 20rem);
@@ -633,9 +629,8 @@ textarea:focus-visible { outline-color: var(--color-primary); }
   letter-spacing: -0.06em;
   line-height: 1;
 }
-body[data-section="diary"] .section-heading,
-body[data-section="photographs"] .section-heading { color: var(--color-text); }
-body[data-section="photographs"] .section-heading { background: transparent; padding-left: 0; }
+header .section-heading { margin: 0; }
+body[data-section="diary"] .section-heading { color: var(--color-text); }
 .writing-intro,
 .stories-note,
 .album-description { max-width: var(--measure-intro); margin: 0 0 var(--space-8); font-size: 1.125rem; line-height: 1.5; }
@@ -660,7 +655,7 @@ body[data-section="photographs"] .section-heading { background: transparent; pad
 .story-list a, .albums a { font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; text-decoration: none; }
 .story-list a:hover, .albums a:hover { color: var(--color-primary); text-decoration: underline; }
 .story-year-heading, .album-year-heading { font-size: var(--font-size-label); }
-.story { padding-top: var(--space-5); border-top: 0.35rem solid var(--section-color); }
+.story { padding-top: 0; }
 .story h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.4rem, 5vw, 4.5rem); font-weight: 400; line-height: 1.08; }
 .story-text { font-family: Georgia, 'Times New Roman', serif; font-size: 1.125rem; line-height: 1.75; }
 .story-image img { max-width: 100%; }
@@ -670,7 +665,6 @@ body[data-section="photographs"] .section-heading { background: transparent; pad
 @media (max-width: 48rem) {
   .home-hero { grid-template-columns: 1fr; gap: var(--space-4); }
   .home-doodle { width: min(75%, 18rem); }
-  .home-about { grid-template-columns: 1fr; gap: 0; }
   .entry-list article { grid-template-columns: 1fr; }
   .entry-list time, .entry-list h2, .entry-list article > p { grid-column: 1; }
 }
@@ -678,6 +672,6 @@ body[data-section="photographs"] .section-heading { background: transparent; pad
   header { padding: var(--space-6) 0 var(--space-3); }
   main { padding-top: var(--space-7); }
   .home-hero { padding: var(--space-6) var(--space-4); }
-  .home-hero h2 { font-size: clamp(3.8rem, 13vw, 5.7rem); }
+  .home-hero h1 { font-size: clamp(2.65rem, 11vw, 4rem); }
   .story-list, .albums { grid-template-columns: 1fr; }
 }

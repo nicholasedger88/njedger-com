@@ -13,9 +13,15 @@
   <body data-section="{{ current_section or 'admin' }}"{% block body_attributes %}{% endblock %}>
     {% block background %}{% endblock %}
     <div class="page">
+      {% if current_section != 'home' %}
       <header id="top">
+        {% if current_section in ('diary', 'creative', 'stories', 'photographs') %}
+        <h1 class="section-heading">{{ current_section|capitalize }}</h1>
+        {% else %}
         <h1>njedger.com</h1>
+        {% endif %}
       </header>
+      {% endif %}
       <div class="navigation">
         <nav class="site-navigation" aria-label="Main navigation">
           <ul>
