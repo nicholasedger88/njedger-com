@@ -557,7 +557,26 @@ nav { font-size: var(--font-size-label); letter-spacing: 0; }
 .nav-group-label span { color: var(--color-muted); }
 .breadcrumbs { font-size: var(--font-size-sm); }
 main { flex: 1; padding: clamp(2.5rem, 6vw, 5rem) 0 var(--space-10); }
-body[data-section="home"] main { padding-top: var(--space-8); }
+body[data-section="home"] {
+  background: var(--color-primary);
+  color: var(--color-canvas);
+}
+body[data-section="home"] .page { width: 100%; max-width: none; }
+body[data-section="home"] .navigation {
+  padding: var(--space-5) max(var(--page-gutter), calc((100vw - var(--page-width)) / 2));
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-canvas);
+  background: var(--color-primary);
+  color: var(--color-canvas);
+}
+body[data-section="home"] .nav-group-label,
+body[data-section="home"] .nav-group-label span { color: var(--color-canvas); }
+body[data-section="home"] a:focus-visible { outline-color: var(--color-surface); }
+body[data-section="home"] main {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
 
 a:focus-visible,
 button:focus-visible,
@@ -582,6 +601,12 @@ textarea:focus-visible { outline-color: var(--color-primary); }
   overflow: hidden;
   background: var(--color-primary);
   color: var(--color-canvas);
+}
+body[data-section="home"] .home-hero {
+  width: min(calc(100% - (2 * var(--page-gutter))), var(--page-width));
+  min-height: 0;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 5vw, 5rem) 0;
 }
 .home-hero h1 {
   margin: 0;
@@ -667,7 +692,11 @@ body[data-section="diary"] .section-heading { color: var(--color-text); }
 @media (max-width: 40rem) {
   header { padding: var(--space-6) 0 var(--space-3); }
   main { padding-top: var(--space-7); }
-  .home-hero { padding: var(--space-6) var(--space-4); }
+  body[data-section="home"] .navigation { padding: var(--space-4) var(--page-gutter-small); }
+  body[data-section="home"] .home-hero {
+    width: calc(100% - (2 * var(--page-gutter-small)));
+    padding: var(--space-6) 0;
+  }
   .home-hero h1 { font-size: clamp(2.65rem, 11vw, 4rem); }
   .story-list, .albums { grid-template-columns: 1fr; }
 }

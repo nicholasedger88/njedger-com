@@ -28,8 +28,10 @@ the home name, writing titles, and longer personal text. The contrast should
 feel editorial without requiring a downloaded font. Keep body text at least
 16px and preserve generous line height for reading.
 
-The home cover carries `njedger.com` with the existing biography directly
-beneath it. Other public pages put their highlighted section title at the top;
+The full-screen home cover carries `njedger.com` with the existing biography
+directly beneath it. Its navigation sits on the same lapis field at the top
+edge, within easy reach on narrow screens. Other public pages put their
+highlighted section title at the top;
 the entry title stays in the reading area. Navigation uses regular-case links
 with an underline for the active section. A single section-colour rule follows
 the navigation. Indexes use thin ruled rows, not cards. A slightly uneven
