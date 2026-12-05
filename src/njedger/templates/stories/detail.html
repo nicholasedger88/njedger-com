@@ -4,7 +4,7 @@
 {% block description %}{{ story['title'] }}, a story by Nicholas Edger.{% endblock %}
 {% block content %}
         <article class="story" aria-labelledby="story-title">
-          <h2 id="story-title">{{ story['title'] }}</h2>
+          <h1 id="story-title">{{ story['title'] }}</h1>
           <div class="story-text">
             {{ rendered_body }}
           </div>

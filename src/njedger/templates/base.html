@@ -13,43 +13,26 @@
   <body data-section="{{ current_section or 'admin' }}"{% block body_attributes %}{% endblock %}>
     {% block background %}{% endblock %}
     <div class="page">
-      {% if current_section != 'home' %}
-      <header id="top">
-        {% if current_section in ('diary', 'creative', 'stories', 'photographs') %}
-        <h1 class="section-heading">{{ current_section|capitalize }}</h1>
-        {% else %}
-        <h1>njedger.com</h1>
-        {% endif %}
+      <header class="site-header" id="top">
+        <div class="site-header-inner">
+          <div class="site-header-top">
+            <a class="site-brand" href="{{ url_for('home') }}" aria-label="njedger.com, home">njedger<span aria-hidden="true">.</span>com</a>
+          </div>
+          <nav class="site-navigation" aria-label="Main navigation">
+            <ul>
+              <li class="nav-home"><a href="{{ url_for('home') }}"{% if current_section == 'home' %} aria-current="page"{% endif %}><span class="nav-number">00</span><span class="nav-label">home</span></a></li>
+              <li class="nav-writing">
+                <ul aria-label="Writing sections">
+                  <li><a href="{{ url_for('diary.index') }}"{% if current_section == 'diary' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}><span class="nav-number">01</span><span class="nav-label">diary</span></a></li>
+                  <li><a href="{{ url_for('blog.index') }}"{% if current_section == 'creative' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}><span class="nav-number">02</span><span class="nav-label">creative</span></a></li>
+                  <li><a href="{{ url_for('stories.index') }}"{% if current_section == 'stories' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}><span class="nav-number">03</span><span class="nav-label">stories</span></a></li>
+                </ul>
+              </li>
+              <li class="nav-photographs"><a href="{{ url_for('portfolio.index') }}" aria-label="photographs"{% if current_section == 'photographs' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}><span class="nav-number">04</span><span class="nav-label nav-label-long">photographs</span><span class="nav-label nav-label-short" aria-hidden="true">photos</span></a></li>
+            </ul>
+          </nav>
+        </div>
       </header>
-      {% endif %}
-      <div class="navigation">
-        <nav class="site-navigation" aria-label="Main navigation">
-          <ul>
-            <li><a href="{{ url_for('home') }}"{% if current_section == 'home' %} aria-current="page"{% endif %}>home</a></li>
-            <li class="nav-writing"><span class="nav-group-label">writing <span aria-hidden="true">/</span></span>
-              <ul aria-label="Writing sections">
-                <li><a href="{{ url_for('diary.index') }}"{% if current_section == 'diary' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>diary</a></li>
-                <li><a href="{{ url_for('blog.index') }}"{% if current_section == 'creative' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>creative</a></li>
-                <li><a href="{{ url_for('stories.index') }}"{% if current_section == 'stories' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>stories</a></li>
-              </ul>
-            </li>
-            <li><a href="{{ url_for('portfolio.index') }}"{% if current_section == 'photographs' %} aria-current="{{ 'true' if current_label else 'page' }}"{% endif %}>photographs</a></li>
-          </ul>
-        </nav>
-        {% if current_label %}
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <ol>
-            {% if current_section in ('diary', 'creative', 'stories') %}
-            <li><span>writing</span></li>
-            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><a href="{{ url_for('diary.index') if current_section == 'diary' else url_for('blog.index') if current_section == 'creative' else url_for('stories.index') }}">{{ current_section }}</a></li>
-            {% elif current_section == 'photographs' %}
-            <li><a href="{{ url_for('portfolio.index') }}">photographs</a></li>
-            {% endif %}
-            <li><span class="breadcrumb-separator" aria-hidden="true">/</span><span aria-current="page">{{ current_label }}</span></li>
-          </ol>
-        </nav>
-        {% endif %}
-      </div>
       <main>
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% for category, message in messages %}
@@ -59,14 +42,5 @@
         {% block content %}{% endblock %}
       </main>
     </div>
-    <script>
-      const pageHeader = document.querySelector('.page > header');
-      const stickyNavigation = document.querySelector('.page > .navigation');
-      if (pageHeader && stickyNavigation) {
-        new IntersectionObserver(([entry]) => {
-          stickyNavigation.classList.toggle('is-stuck', !entry.isIntersecting);
-        }).observe(pageHeader);
-      }
-    </script>
   </body>
 </html>

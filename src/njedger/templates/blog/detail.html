@@ -5,7 +5,7 @@
 {% block content %}
         <article class="story" aria-labelledby="entry-title">
           {% if current_section != 'diary' %}<time datetime="{{ entry['published_at'] }}">{{ entry['published_at']|display_date }}</time>{% endif %}
-          <h2 id="entry-title">{{ entry['title'] }}</h2>
+          <h1 id="entry-title">{{ entry['title'] }}</h1>
           <div class="story-text">
             {{ rendered_body }}
           </div>

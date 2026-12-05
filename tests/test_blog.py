@@ -104,7 +104,8 @@ def test_draft_can_be_created_then_published(blog_app):
     assert entry.status_code == 200
     assert b"First paragraph." in entry.data
     assert b"Second paragraph." in entry.data
-    assert b'href="/blog/">creative</a>' in entry.data
+    assert b'href="/blog/" aria-current="true"' in entry.data
+    assert b'<h1 id="entry-title">My First Entry</h1>' in entry.data
     assert client.get("/blog/2026/11/14/my-first-entry/").status_code == 404
 
 
@@ -150,9 +151,8 @@ def test_diary_has_its_own_editor_type_and_public_pages(blog_app):
     assert detail.status_code == 200
     assert b"Rain on the pavement." in detail.data
     assert b"<time " not in detail.data
-    assert b'aria-label="Breadcrumb"' in detail.data
-    assert b'href="/diary/">diary</a>' in detail.data
-    assert b'<span aria-current="page">A rainy morning</span>' in detail.data
+    assert b'href="/diary/" aria-current="true"' in detail.data
+    assert b'<h1 id="entry-title">A rainy morning</h1>' in detail.data
     assert client.get("/blog/2026/11/30/a-rainy-morning/").status_code == 404
     assert client.get("/diary/2026/11/29/a-rainy-morning/").status_code == 404
     assert b'href="/diary/2026/11/30/a-rainy-morning/"' in client.get("/tags/weather/").data

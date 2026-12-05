@@ -4,6 +4,7 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
 
 {% block content %}
+        <h1 class="admin-page-title">sign in</h1>
         <form class="admin-form admin-login" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <label>Username <input name="username" autocomplete="username" required></label>

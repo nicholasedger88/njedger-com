@@ -3,6 +3,7 @@
 {% block title %}{{ album['title'] }} — njedger.com{% endblock %}
 {% block description %}Photography by Nicholas Edger{% endblock %}
 {% block content %}
+        <h1 class="album-title">{{ album['title'] }}</h1>
         {% if album['description'] %}<p class="album-description">{{ album['description'] }}</p>{% endif %}
         <div class="gallery">
           {% for photo in photographs %}
