@@ -3,7 +3,7 @@
 {% block title %}tags — njedger.com{% endblock %}
 
 {% block content %}
-        <h1>tags</h1>
+        <h1 class="visually-hidden">Tags</h1>
         <ul class="story-list">
           {% for tag in tags %}
           <li><a href="{{ url_for('tags.tag_detail', slug=tag['slug']) }}">{{ tag['name'] }}</a> ({{ tag['item_count'] }})</li>

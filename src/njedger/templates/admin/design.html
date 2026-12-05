@@ -5,7 +5,6 @@
 
 {% block admin_content %}
         <h2>Design system</h2>
-        <p class="stories-note">This page uses the live site tokens and components. Chalk and ink carry the reading pages; each section gets one strong colour. The home page is the bright cover of a personal notebook. Change the foundation tokens in <code>design-system.css</code> to update the design.</p>
 
         <nav class="palette-choices" aria-label="Palette preview">
           <a href="{{ url_for('admin.design_system') }}"{% if not palette %} aria-current="true"{% endif %}>Notebook palette</a>

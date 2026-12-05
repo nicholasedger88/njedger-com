@@ -4,7 +4,6 @@
 {% block description %}{{ 'Daily observations' if current_section == 'diary' else 'Daily creative writing' }} by Nicholas Edger.{% endblock %}
 {% block content %}
         <h1 class="visually-hidden">{{ current_section|capitalize }}</h1>
-        <p class="writing-intro">{{ 'Observations from the day, sometimes with a photograph.' if current_section == 'diary' else 'A space for daily creative pieces and abstract writing.' }}</p>
         <div class="entry-list">
           {% for entry in entries %}
           <article>
